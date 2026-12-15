@@ -197,7 +197,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v8.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v9.</p>
 </footer>
 
 <script>
@@ -205,7 +205,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 const DX=[['ht','Hypertensjon'],['hs','Hjertesvikt'],['af','Atrieflimmer'],['ihd','Koronarsykdom/angina'],['slag','Hjerneslag/TIA'],['vte','DVT/lungeemboli'],['lip','Høyt kolesterol'],['dm','Diabetes type 2'],['ckd','Kronisk nyresykdom'],['odem','Ødem'],['kols','KOLS'],['astma','Astma'],['demens','Demens/kognitiv svikt'],['bpsd','Uro/aggresjon ved demens'],['dep','Depresjon'],['angst','Angst'],['sovn','Søvnvansker'],['psyk','Psykose'],['bipolar','Bipolar lidelse'],['pd','Parkinson'],['epi','Epilepsi'],['smerte','Smerter/artrose'],['nevrosmerte','Nevropatisk smerte'],['ra','Revmatoid artritt'],['pmr','Polymyalgia revmatika'],['gikt','Urinsyregikt'],['op','Osteoporose/lavenergibrudd'],['vitd','Vitamin D-mangel'],['fall','Fall/fallrisiko'],['gerd','Refluks/ulcus'],['obst','Obstipasjon'],['kvalme','Kvalme'],['blaere','Overaktiv blære'],['bph','Prostatahyperplasi'],['uvi','Residiverende UVI'],['hypot','Hypotyreose'],['anemi','Anemi/jernmangel'],['b12','B12-mangel'],['glaukom','Glaukom'],['allergi','Allergi/kløe'],['rls','Urolige bein'],['hypok','Hypokalemi'],['pall','Palliativ fase']];
 const DXN=Object.fromEntries(DX);
 const SYM=[['fall','Fall'],['svim','Svimmelhet'],['orto','Ortostatisk BT-fall'],['forv','Forvirring/delir'],['kogn','Økende kognitiv svikt'],['tretthet','Søvnighet/tretthet'],['uro','Uro/agitasjon'],['obst','Obstipasjon'],['munn','Munntørrhet'],['urinret','Urinretensjon'],['inkont','Inkontinens'],['kvalme','Kvalme'],['matlyst','Nedsatt matlyst/vekttap'],['diare','Diaré'],['blod','Blødning/blåmerker'],['odem','Ødem'],['hoste','Tørrhoste'],['brady','Lav puls'],['hypogl','Føling/lavt blodsukker'],['svelg','Svelgvansker'],['smerte','Dårlig smertelindret'],['sovn','Dårlig søvn'],['etterl','Tar ikke legemidlene som forskrevet'],['kateter','Permanent urinkateter'],['inkpers','Vedvarende inkontinens']];
-const LABS=[['kreat','Kreatinin','µmol/L'],['egfr','eGFR (lab)','mL/min'],['na','Natrium','mmol/L'],['k','Kalium','mmol/L'],['hb','Hb','g/dL'],['hba1c','HbA1c','mmol/mol'],['inr','INR',''],['alat','ALAT','U/L'],['alb','Albumin','g/L'],['tsh','TSH','mIE/L'],['ca','Kalsium (korr.)','mmol/L'],['b12v','B12','pmol/L'],['vitdv','25-OH vit D','nmol/L'],['digk','Digoksin-kons.','nmol/L'],['crp','CRP','mg/L'],['labdato','Dato prøver','']];
+const LABS=[['kreat','Kreatinin','µmol/L'],['egfr','eGFR (lab)','mL/min'],['na','Natrium','mmol/L'],['k','Kalium','mmol/L'],['hb','Hb','g/dL'],['hba1c','HbA1c','mmol/mol'],['inr','INR',''],['alat','ALAT','U/L'],['alb','Albumin','g/L'],['tsh','TSH','mIE/L'],['ca','Kalsium (korr.)','mmol/L'],['b12v','B12','pmol/L'],['vitdv','25-OH vit D','nmol/L'],['digk','Digoksin-kons.','nmol/L'],['crp','CRP','mg/L'],['probnp','NT-proBNP','ng/L'],['labdato','Dato prøver','']];
 const PREP=['Beste kilde brukt (PLL, Kjernejournal, multidose, epikrise, egen liste)','Bekreftet med pasient eller den som gir legemidlene','Etterlevelse avklart (tar pasienten det som står?)','CAVE / legemiddelreaksjoner registrert','Behovsmedisiner og hvor ofte de brukes','Reseptfrie legemidler, kosttilskudd og naturlegemidler','Sprøyter, inhalatorer, plaster, dråper, stikkpiller, kremer og salver','Faste legemidler som ikke tas daglig (f.eks. ukentlig)','Reseptformidleren kontrollert for doble/uaktuelle resepter','Blodprøver tatt (nyrefunksjon m.m.) eller bestilt','Andre tester vurdert (EKG, BT liggende/stående, MMSE, depresjon)','Pasient/pårørende invitert og spurt om ønsker og behandlingsmål','Vaksinestatus (SYSVAK) sjekket','Behov for hjelp til håndtering / multidose vurdert'];
 
 const MFS=[['hist','Fall siste 3 måneder',[['0','Nei'],['25','Ja']]],['dx2','Mer enn én medisinsk diagnose',[['0','Nei'],['15','Ja']]],['aid','Ganghjelpemiddel',[['0','Ingen / sengeliggende / går med hjelp'],['15','Krykker, stokk eller rullator'],['30','Støtter seg på møbler']]],['iv','Intravenøs tilgang / venekanyle',[['0','Nei'],['20','Ja']]],['gait','Gange / forflytning',[['0','Normal / sengeliggende / immobil'],['10','Svak'],['20','Svekket (ustø, trenger støtte)']]],['ment','Mental status',[['0','Kjenner egne begrensninger'],['15','Overvurderer / glemmer begrensninger']]]];
@@ -400,7 +400,7 @@ const mk=(list,pre)=>list.map(([n,dose,beh,ind],i)=>({id:pre+i,name:n,key:n,dose
 const SAMPLES=()=>[
 Object.assign(blank(),{id:'eks',code:'Eksempel 1: langtid (oppdiktet)',alder:'88',kjonn:'K',vekt:'51',hoyde:'158',cfs:'6',bo:'Sykehjem langtid',cave:'Penicillin (utslett)',
 adm:'Personalet gir alt',alk:'Ingen',roy:'Tidligere',kogf:'Moderat/alvorlig svikt',adl:'Avhengig av hjelp',
-lab:{kreat:'118',na:'131',k:'5.3',hb:'10.9',alb:'33',alat:'22',tsh:'2.1',b12v:'180',vitdv:'38',crp:'6',labdato:'2026-12-14',rf:'18',spo2:'95',temp:'36.8',bts:'108',btd:'62',puls:'58',spskala:'1',o2:'0',acvpu:'A'},
+lab:{kreat:'118',na:'131',k:'5.3',hb:'10.9',alb:'33',alat:'22',tsh:'2.1',probnp:'2400',b12v:'180',vitdv:'38',crp:'6',labdato:'2026-12-14',rf:'18',spo2:'95',temp:'36.8',bts:'108',btd:'62',puls:'58',spskala:'1',o2:'0',acvpu:'A'},
 dx:['af','hs','ht','demens','op','smerte','fall','blaere'],dxFree:'Tidligere hoftebrudd høyre side (2024)',
 meds:mk([['Apiksaban','5 mg x 2'],['Acetylsalisylsyre','75 mg x 1'],['Furosemid','40 mg x 1'],['Ramipril','5 mg x 1'],['Spironolakton','25 mg x 1'],['Metoprolol','50 mg x 1'],['Sertralin','50 mg x 1','','Depresjon (startet 2022)'],['Zopiklon','3,75 mg kveld'],['Kodein + paracetamol','2 tabl ved behov',1],['Tolterodin','2 mg x 2'],['Pantoprazol','40 mg x 1'],['Donepezil','10 mg x 1'],['Paracetamol','1 g ved behov, maks x 3',1]],'m'),
 sym:['svim','obst','forv','fall','munn','tretthet'],symFree:'To fall siste måned, begge på natt ved toalettbesøk. Mer forvirret om ettermiddagen. Avføring hver 4. dag.',
@@ -416,8 +416,8 @@ prep:{0:true,3:true},mfs:{hist:'25',dx2:'15',aid:'15',iv:'0',gait:'20',ment:'15'
 notes:'Mål: tilbake til egen bolig med hjemmetjeneste. Furosemid, zopiklon og omeprazol startet på sykehus – epikrisen sier ikke hvorfor.'})];
 const sample=()=>SAMPLES()[0];
 let DB;try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!DB||!DB.cases||!DB.cases.length)DB={cur:'eks',cases:SAMPLES(),ex:2};
-if((DB.ex||1)<2){const sm=SAMPLES();DB.cases=DB.cases.filter(c=>c.id!=='eks'&&c.id!=='eks2');DB.cases.unshift(...sm);DB.ex=2;if(!DB.cases.some(c=>c.id===DB.cur))DB.cur='eks'}
+if(!DB||!DB.cases||!DB.cases.length)DB={cur:'eks',cases:SAMPLES(),ex:3};
+if((DB.ex||1)<3){const sm=SAMPLES();DB.cases=DB.cases.filter(c=>c.id!=='eks'&&c.id!=='eks2');DB.cases.unshift(...sm);DB.ex=3;if(!DB.cases.some(c=>c.id===DB.cur))DB.cur='eks'}
 let S=DB.cases.find(c=>c.id===DB.cur)||DB.cases[0];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
 
@@ -711,6 +711,11 @@ if(ca!=null&&ca>2.6)add(2,'Blodprøver',`Kalsium ${ca}`,`Hyperkalsemi.${has('cad
 if(dg!=null&&has('dig').length&&dg>1.2)add(dg>2?3:2,'Blodprøver',`Digoksin ${dg} nmol/L`,'Over anbefalt nivå for eldre (ca. 0,6–1,2 nmol/L).','Bør digoksindosen reduseres?',['lmh']);
 if(a1c!=null&&a1c>75&&has('met','su','ins','dpp4','glp1','sglt2').length)add(1,'Blodprøver',`HbA1c ${a1c}`,'Høy verdi. Hos skrøpelige eldre er målet å unngå symptomer og føling.','Er blodsukkerbehandlingen tilpasset?',['hb']);
 if(alat!=null&&alat>105)add(2,'Blodprøver',`ALAT ${alat}`,`Forhøyet leverprøve.${has('statin','mtx','amio','para').length?' Vurder '+nm(has('statin','mtx','amio','para'))+'.':''}`,'Trengs utredning eller dosejustering?',['lmh']);
+{const bnp=L('probnp'),ag=C.a;if(bnp!=null){const hi=ag==null?900:ag<50?450:ag<=75?900:1800;
+const fl=has('nsaid','ccbnd','pred','gaba');
+if(bnp>=hi)add(dx('hs')?2:3,'Blodprøver',`NT-proBNP ${bnp} ng/L`,`${dx('hs')?'Høy verdi hos pasient med hjertesvikt – kan tyde på forverring/væskeopphopning.':'Høy verdi uten registrert hjertesvikt – mulig ikke-diagnostisert hjertesvikt.'} Grensen for sannsynlig akutt hjertesvikt er ca. ${hi} ng/L for alderen. Verdien øker også ved nyresvikt, atrieflimmer og høy alder.${fl.length?' Legemidler som kan gi væskeretensjon: '+nm(fl)+'.':''}`,dx('hs')?'Er hjertesviktbehandlingen (diuretika, ACE/ARB, betablokker, SGLT2) optimal? Vektkontroll?':'Bør pasienten utredes for hjertesvikt (ekkokardiografi)?',['lmh','mb'],'bnp');
+else if(bnp>=125&&!dx('hs'))add(1,'Blodprøver',`NT-proBNP ${bnp} ng/L`,'Over grensen (125 ng/L) der hjertesvikt kan utelukkes ved ikke-akutte symptomer, men under grensen for sannsynlig akutt hjertesvikt.','Er hjertesvikt vurdert?',['mb'],'bnp');
+else if(bnp<125&&has('loop').length&&!dx('hs'))add(2,'Blodprøver',`NT-proBNP ${bnp} ng/L`,'Lav verdi taler mot hjertesvikt. Slyngediuretikum uten hjertesvikt er ofte ikke indisert (STOPP B8).','Kan diuretikumet trappes ned?',['lmh'],'bnp')}}
 if(alb!=null&&alb<35)add(1,'Blodprøver',`Albumin ${alb}`,'Kan tyde på underernæring. Paracetamol maks 3 g/døgn ved lav vekt/underernæring.','Er ernæringsstatus vurdert (MNA)?',['mb']);
 if(b12!=null&&b12<150)add(2,'Blodprøver',`B12 ${b12}`,`Lav B12${has('met','ppi').length?' – metformin og PPI kan bidra':''}.`,'Skal B12 startes?',['lmh']);
 if(vd!=null&&vd<50&&!has('cad','vitd').length)add(1,'Blodprøver',`Vitamin D ${vd}`,'Lav vitamin D.','Skal vitamin D startes?',['mb']);
