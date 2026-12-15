@@ -99,6 +99,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <select id="case" style="max-width:240px"></select>
 <button class="sm" id="newcase">Ny pasient</button>
 <button class="sm" id="delcase">Slett denne</button>
+<button class="sm" id="loadex">Hent eksempler</button>
 </div>
 </div></header>
 
@@ -196,7 +197,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v7.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v8.</p>
 </footer>
 
 <script>
@@ -395,13 +396,28 @@ const fkUrl=n=>'https://www.felleskatalogen.no/medisin/sok?sokord='+encodeURICom
 /* ---------- lagring ---------- */
 const KEY='lmg.v1';
 const blank=()=>({id:'c'+Date.now(),code:'',alder:'',kjonn:'',vekt:'',cfs:'',bo:'',cave:'',lab:{},dx:[],dxFree:'',meds:[],sym:[],symFree:'',prep:{},excl:{},notes:''});
-const sample=()=>Object.assign(blank(),{id:'eks',code:'Eksempel (oppdiktet)',alder:'88',kjonn:'K',vekt:'51',cfs:'6',bo:'Sykehjem langtid',cave:'Penicillin (utslett)',
-lab:{kreat:'118',na:'131',k:'5.3',hb:'10.9',inr:'',alb:'33',bts:'108',btd:'62',puls:'58'},
-dx:['af','hs','ht','demens','op','smerte','fall'],
-meds:[['Apiksaban','5 mg x 2'],['Acetylsalisylsyre','75 mg x 1'],['Furosemid','40 mg x 1'],['Ramipril','5 mg x 1'],['Spironolakton','25 mg x 1'],['Metoprolol','50 mg x 1'],['Sertralin','50 mg x 1'],['Zopiklon','3,75 mg kveld'],['Kodein + paracetamol','2 tabl ved behov',1],['Tolterodin','2 mg x 2'],['Pantoprazol','40 mg x 1'],['Donepezil','10 mg x 1']].map(([n,dose,beh],i)=>({id:'m'+i,name:n,key:n,dose,behov:!!beh,ind:''})),
-sym:['svim','obst','forv']});
+const mk=(list,pre)=>list.map(([n,dose,beh,ind],i)=>({id:pre+i,name:n,key:n,dose,behov:!!beh,ind:ind||''}));
+const SAMPLES=()=>[
+Object.assign(blank(),{id:'eks',code:'Eksempel 1: langtid (oppdiktet)',alder:'88',kjonn:'K',vekt:'51',hoyde:'158',cfs:'6',bo:'Sykehjem langtid',cave:'Penicillin (utslett)',
+adm:'Personalet gir alt',alk:'Ingen',roy:'Tidligere',kogf:'Moderat/alvorlig svikt',adl:'Avhengig av hjelp',
+lab:{kreat:'118',na:'131',k:'5.3',hb:'10.9',alb:'33',alat:'22',tsh:'2.1',b12v:'180',vitdv:'38',crp:'6',labdato:'2026-12-14',rf:'18',spo2:'95',temp:'36.8',bts:'108',btd:'62',puls:'58',spskala:'1',o2:'0',acvpu:'A'},
+dx:['af','hs','ht','demens','op','smerte','fall','blaere'],dxFree:'Tidligere hoftebrudd høyre side (2024)',
+meds:mk([['Apiksaban','5 mg x 2'],['Acetylsalisylsyre','75 mg x 1'],['Furosemid','40 mg x 1'],['Ramipril','5 mg x 1'],['Spironolakton','25 mg x 1'],['Metoprolol','50 mg x 1'],['Sertralin','50 mg x 1','','Depresjon (startet 2022)'],['Zopiklon','3,75 mg kveld'],['Kodein + paracetamol','2 tabl ved behov',1],['Tolterodin','2 mg x 2'],['Pantoprazol','40 mg x 1'],['Donepezil','10 mg x 1'],['Paracetamol','1 g ved behov, maks x 3',1]],'m'),
+sym:['svim','obst','forv','fall','munn','tretthet'],symFree:'To fall siste måned, begge på natt ved toalettbesøk. Mer forvirret om ettermiddagen. Avføring hver 4. dag.',
+prep:{0:true,1:true,3:true,4:true,8:true},mfs:{hist:'25',dx2:'15',aid:'15',iv:'0',gait:'20',ment:'15'},
+notes:'Datter ønsker å delta på legemiddelgjennomgangen. Behandlingsmål: trygghet og livskvalitet.'}),
+Object.assign(blank(),{id:'eks2',code:'Eksempel 2: korttid etter hoftebrudd (oppdiktet)',alder:'84',kjonn:'M',vekt:'64',hoyde:'176',cfs:'6',bo:'Sykehjem korttid',cave:'Ingen kjente',
+adm:'Personalet gir alt',alk:'Lite/av og til',roy:'Tidligere',kogf:'Lett svikt',adl:'Trenger noe hjelp',
+lab:{kreat:'135',na:'134',k:'4.2',hb:'10.2',hba1c:'52',alb:'31',alat:'30',crp:'38',vitdv:'32',b12v:'250',labdato:'2026-12-15',rf:'20',spo2:'92',temp:'37.6',bts:'112',btd:'64',puls:'88',spskala:'1',o2:'0',acvpu:'C'},
+dx:['op','kols','dm','ht','bph','ckd','smerte','fall','sovn'],dxFree:'Operert for lårhalsbrudd venstre side 08.12. Delirium under sykehusoppholdet.',
+meds:mk([['Oksykodon','OxyContin 10 mg x 2'],['Oksykodon','OxyNorm 5 mg ved behov',1],['Paracetamol','1 g x 4'],['Enoksaparin','Klexane 40 mg x 1','','Tromboseprofylakse etter hoftekirurgi, til 05.01.'],['Metformin','1000 mg x 2'],['Glimepirid','2 mg x 1'],['Amlodipin','10 mg x 1'],['Losartan','50 mg x 1'],['Furosemid','40 mg x 1'],['Tamsulosin','0,4 mg x 1'],['Tiotropium','Spiriva 1 inh x 1'],['Budesonid/formoterol','Symbicort 2 inh x 2'],['Zopiklon','7,5 mg kveld'],['Haloperidol','0,5 mg ved behov (uro)',1],['Omeprazol','20 mg x 1']],'k'),
+sym:['forv','tretthet','obst','svim','matlyst','orto'],symFree:'Kom fra sykehus i går. Svingende våkenhet og forvirring, særlig kveld. Spiser lite, drikker lite. Ingen avføring på 4 dager. Svimmel ved mobilisering.',
+prep:{0:true,3:true},mfs:{hist:'25',dx2:'15',aid:'15',iv:'0',gait:'20',ment:'15'},
+notes:'Mål: tilbake til egen bolig med hjemmetjeneste. Furosemid, zopiklon og omeprazol startet på sykehus – epikrisen sier ikke hvorfor.'})];
+const sample=()=>SAMPLES()[0];
 let DB;try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!DB||!DB.cases||!DB.cases.length)DB={cur:'eks',cases:[sample()]};
+if(!DB||!DB.cases||!DB.cases.length)DB={cur:'eks',cases:SAMPLES(),ex:2};
+if((DB.ex||1)<2){const sm=SAMPLES();DB.cases=DB.cases.filter(c=>c.id!=='eks'&&c.id!=='eks2');DB.cases.unshift(...sm);DB.ex=2;if(!DB.cases.some(c=>c.id===DB.cur))DB.cur='eks'}
 let S=DB.cases.find(c=>c.id===DB.cur)||DB.cases[0];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
 
@@ -497,7 +513,7 @@ const ac=has('warf','doak','lmwh');
 if(dx('af')&&!ac.length&&!dx('pall'))add(2,'Mangler behandling','Atrieflimmer uten antikoagulasjon','De fleste eldre med atrieflimmer har indikasjon for antikoagulasjon (CHA₂DS₂-VA), også ved fallrisiko, med mindre det er tatt et bevisst valg.','Er det tatt stilling til antikoagulasjon? Er beslutningen dokumentert?',['lmh','mb']);
 if(dx('af')&&has('asa').length&&!dx('ihd')&&!dx('slag'))add(2,'Indikasjon','ASA ved atrieflimmer','ASA har ikke plass som slagforebygging ved atrieflimmer.','Hva er indikasjonen for ASA?',['lmh']);
 if(dx('hs')&&!has('acei','arb','arni').length)add(1,'Mangler behandling','Hjertesvikt uten ACE-hemmer/ARB/ARNI','Kan være riktig (lavt BT, nyrefunksjon), men bør være et bevisst valg.','Er hjertesviktbehandlingen optimal ut fra pasientens mål?',['lmh']);
-if(dx('op')&&!has('bisf','deno').length&&!frail)add(1,'Mangler behandling','Osteoporose uten beinbehandling','Bisfosfonat eller denosumab er aktuelt ved lavenergibrudd/osteoporose.','Bør osteoporosebehandling startes?',['lmh']);
+if(dx('op')&&!has('bisf','deno').length&&!sfrail)add(1,'Mangler behandling','Osteoporose uten beinbehandling','Bisfosfonat eller denosumab er aktuelt ved lavenergibrudd/osteoporose.','Bør osteoporosebehandling startes?',['lmh']);
 if((dx('op')||dx('fall'))&&!has('cad','vitd').length)add(1,'Mangler behandling','Fall/osteoporose uten vitamin D','Kalsium/vitamin D er vanlig ved osteoporose og hos sykehjemspasienter.','Skal pasienten ha vitamin D (og kalsium)?',['mb']);
 if(dx('hypot')&&!has('levo').length)add(1,'Mangler behandling','Hypotyreose uten levotyroksin','','Er hypotyreosen behandlet?',['lmh']);
 if((dx('kols')||dx('astma'))&&!has('saba','lama','ics').length)add(1,'Mangler behandling','KOLS/astma uten inhalasjonsmiddel','','Er inhalasjonsbehandling og inhalasjonsteknikk vurdert?',['lmh']);
@@ -554,7 +570,7 @@ SP(2,has('opi','opiw').filter(()=>!has('para').length),'Opioid uten paracetamol'
 SP(1,has('opi').filter(m=>!m.behov).filter(()=>!has('opi').some(m=>m.behov)),'Langtidsvirkende opioid uten behovsdose','STOPP L3: risiko for dårlig kontroll av gjennombruddssmerter.','Trengs korttidsvirkende opioid ved behov?');
 SP(2,has('gaba').filter(()=>!dx('nevrosmerte')&&!dx('epi')&&!dx('angst')),'Gabapentinoid uten nevropatisk smerte/epilepsi','STOPP L5: manglende evidens ved ikke-nevropatiske smerter.','Hva er indikasjonen?');
 SP(2,has('para').filter(()=>(bmi!=null&&bmi<18)||(L('alat')!=null&&L('alat')>105)),'Paracetamol ved lav BMI/leverpåvirkning','STOPP L6: maks 3 g/døgn ved BMI <18 eller leversykdom (levertoksisitet).','Er døgndosen under 3 g?');
-SP(1,has('opi','opiw').filter(()=>dx('smerte')&&!dx('pall')&&!dx('nevrosmerte')&&has('opi','opiw').some(m=>!m.behov)),'Fast opioid ved artrosesmerter','STOPP H9: ved langtidsbehandling av artrose overstiger risikoen nytten.','Er opioidet fortsatt nødvendig?');
+SP(1,has('opi','opiw').filter(()=>dx('smerte')&&!dx('pall')&&!dx('nevrosmerte')&&has('opi','opiw').some(m=>!m.behov)),'Fast opioid – trengs en plan for nedtrapping?','STOPP H9: ved langtidsbehandling av artrose overstiger risikoen nytten. Ved akutte smerter, f.eks. etter brudd eller operasjon, bør det avtales plan og sluttdato for nedtrapping.','Hva er planen for nedtrapping av opioidet?');
 SP(2,has('iron').filter(m=>(doseNum(m.dose)||0)>200),'Høy jerndose','STOPP F4: >200 mg elementært jern daglig gir ikke bedre opptak, men mer bivirkninger.','Kan jerndosen reduseres?');
 const ach=meds.filter(m=>m.acb>=2);if(ach.length>=2)add(3,'STOPP',`To eller flere antikolinerge legemidler: ${nm(ach)}`,'STOPP M1: økt risiko for antikolinerg toksisitet (forvirring, obstipasjon, urinretensjon).','Kan ett eller flere byttes eller seponeres?',['lmh'],'stopp:m1');
 // START v3
@@ -856,6 +872,7 @@ if(S.notes)lines.push('','Notater: '+S.notes);
 try{await navigator.clipboard.writeText(lines.join('\n'));$('copied').textContent='Kopiert.'}catch(err){$('copied').textContent='Kopiering ble stoppet av nettleseren. Marker teksten manuelt.'}});
 $('case').addEventListener('change',e=>{S=DB.cases.find(c=>c.id===e.target.value);DB.cur=S.id;renderForm();all()});
 $('newcase').addEventListener('click',()=>{S=blank();DB.cases.push(S);DB.cur=S.id;renderForm();all();$('code').focus()});
+$('loadex').addEventListener('click',()=>{const sm=SAMPLES();DB.cases=DB.cases.filter(c=>c.id!=='eks'&&c.id!=='eks2');DB.cases.unshift(...sm);S=sm[0];DB.cur=S.id;save();renderForm();all()});
 let delArm=0;$('delcase').addEventListener('click',e=>{if(!delArm){delArm=1;e.target.textContent='Trykk igjen for å slette';setTimeout(()=>{delArm=0;e.target.textContent='Slett denne'},3000);return}
 delArm=0;e.target.textContent='Slett denne';DB.cases=DB.cases.filter(c=>c!==S);if(!DB.cases.length)DB.cases.push(blank());S=DB.cases[0];DB.cur=S.id;renderForm();all()});
 
