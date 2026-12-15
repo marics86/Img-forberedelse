@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Forberedelse til legemiddelgjennomgang</title>
-<meta name="claude:search" content="Et arbeidsverktøy for sykepleiere som forbereder legemiddelsamstemming og legemiddelgjennomgang for eldre og skrøpelige pasienter. Man legger inn anonym pasientinfo, blodprøver, diagnoser, legemidler og observasjoner, og får røde flagg, indikasjonssjekk, nyredosering, antikolinerg belastning, fallrisikoskår (Morse), STOPP/START, interaksjonsanalyse, en liste med problemstillinger til legevisitt og et forslag til sykepleiejournal.">
+<meta name="claude:search" content="Et arbeidsverktøy for sykepleiere som forbereder legemiddelsamstemming og legemiddelgjennomgang for eldre og skrøpelige pasienter. Man legger inn anonym pasientinfo, blodprøver, diagnoser, legemidler og observasjoner, og får røde flagg, indikasjonssjekk, nyredosering, antikolinerg belastning, fallrisikoskår (Morse), NEWS2, STOPP/START, interaksjonsanalyse, en liste med problemstillinger til legevisitt og et forslag til sykepleiejournal.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#12355b">
 <link rel="icon" href="icon-192.png">
@@ -129,6 +129,10 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <h2>Blodprøver og målinger</h2>
 <div class="grid" id="labs"></div>
 <div class="calc" id="calc"></div>
+<h3>NEWS2</h3>
+<p class="note">Systolisk BT og puls hentes fra feltene over. Bruk SpO₂-skala 2 bare når lege har bestemt målområde 88–92 % (f.eks. KOLS med CO₂-retensjon).</p>
+<div class="grid" id="news"></div>
+<div class="calc" id="newsres"></div>
 <p class="note">Kreatininclearance regnes med Cockcroft-Gault når vekt er lagt inn, eGFR med CKD-EPI 2021. Nyredosering i Felleskatalogen bruker ofte clearance, så den brukes når den finnes.</p>
 </section>
 
@@ -192,7 +196,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon desember 2026.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v6.</p>
 </footer>
 
 <script>
@@ -208,6 +212,23 @@ const mfsGuess=k=>k==='hist'?((S.dx.includes('fall')||S.sym.includes('fall'))?'2
 const mfsVal=k=>(S.mfs&&S.mfs[k]!=null)?S.mfs[k]:mfsGuess(k);
 const mfsScore=()=>MFS.reduce((s,[k])=>s+Number(mfsVal(k)),0);
 const mfsLvl=x=>x>=45?'Høy':x>=25?'Moderat':'Lav';
+
+const NEWSF=[['rf','Respirasjonsfrekvens','/min'],['spo2','SpO₂','%'],['temp','Temperatur','°C']];
+const NEWSS=[['spskala','SpO₂-skala',[['1','Skala 1'],['2','Skala 2 (mål 88–92 %)']]],['o2','Oksygentilførsel',[['0','Nei, romluft'],['1','Ja']]],['acvpu','Bevissthet (ACVPU)',[['A','A – våken'],['C','C – ny forvirring'],['V','V – reagerer på tiltale'],['P','P – reagerer på smerte'],['U','U – ingen respons']]]];
+function news(){const l=S.lab,n=k=>num(l[k]);const rf=n('rf'),sp=n('spo2'),t=n('temp'),bt=n('bts'),pu=n('puls'),o2=l.o2==='1',sk2=l.spskala==='2',av=l.acvpu||'A';
+const p={};
+if(rf!=null)p.rf=rf<=8?3:rf<=11?1:rf<=20?0:rf<=24?2:3;
+if(sp!=null)p.spo2=!sk2?(sp<=91?3:sp<=93?2:sp<=95?1:0):(sp<=83?3:sp<=85?2:sp<=87?1:(sp<=92||!o2)?0:sp<=94?1:sp<=96?2:3);
+p.o2=o2?2:0;
+if(bt!=null)p.bts=bt<=90?3:bt<=100?2:bt<=110?1:bt<=219?0:3;
+if(pu!=null)p.puls=pu<=40?3:pu<=50?1:pu<=90?0:pu<=110?1:pu<=130?2:3;
+p.acvpu=av==='A'?0:3;
+if(t!=null)p.temp=t<=35?3:t<=36?1:t<=38?0:t<=39?1:2;
+const complete=['rf','spo2','bts','puls','temp'].every(k=>p[k]!=null);
+const any=['rf','spo2','bts','puls','temp'].some(k=>p[k]!=null)||av!=='A';
+const sum=Object.values(p).reduce((a,b)=>a+b,0),three=Object.entries(p).some(([k,v])=>v===3);
+const risk=sum>=7?'Høy':sum>=5?'Middels':three?'Lav–middels (én parameter 3)':'Lav';
+return{p,sum,complete,any,three,risk}}
 
 /* Legemiddelgrupper: t=navn, ind=diagnoser som gir indikasjon, bv=vanlige/viktige bivirkninger hos eldre, acb=antikolinerg score, fall=fallrisiko, cns=CNS-aktiv */
 const G={
@@ -651,6 +672,17 @@ if(qt.length>=2){IX.push({lvl:2,t:'Flere QT-forlengende',a:nm(qt),b:'',mek:'Fors
 const ind=has('cbz');if(ind.length&&meds.length>3){IX.push({lvl:1,t:'Enzyminduktor',a:nm(ind),b:'flere legemidler',mek:'Øker nedbrytningen av andre legemidler (CYP3A4 m.fl.)',kons:'Lavere konsentrasjon og svekket effekt av andre legemidler.',q:''});add(1,'Interaksjon','Enzyminduktor: '+nm(ind),'Karbamazepin/fenytoin senker konsentrasjonen av mange legemidler.','',['int'],'ix:ind')}
 IX.sort((a,b)=>b.lvl-a.lvl)}
 
+// NEWS2
+{const N=news();if(N.any){
+const sedM=has('opi','opiw','benzo','z','gaba','ap','aph','ah1','mirt','tca');
+if(N.sum>=7)add(3,'NEWS2',`NEWS2 ${N.sum} – høy risiko`,'Krever akutt klinisk vurdering av lege nå. Vurder akutt sykdom (infeksjon, sepsis, dehydrering, blødning) før legemiddelgjennomgang.','Trenger pasienten akutt legevurdering nå?',['mb'],'news');
+else if(N.sum>=5)add(3,'NEWS2',`NEWS2 ${N.sum} – middels risiko`,'Snarlig legevurdering og tettere observasjon.','Trenger pasienten legevurdering i dag, og hvor ofte skal NEWS2 måles?',['mb'],'news');
+else if(N.three)add(2,'NEWS2',`NEWS2 ${N.sum} – én parameter gir 3 poeng`,'Lege bør vurdere pasienten.','Bør pasienten vurderes av lege?',['mb'],'news');
+const rf=L('rf'),av=S.lab.acvpu||'A';
+if(sedM.length&&((rf!=null&&rf<=11)||av!=='A'))add(3,'NEWS2','Lav respirasjonsfrekvens / nedsatt bevissthet med sederende legemidler',`${rf!=null?'RF '+rf+'. ':''}${av!=='A'?'ACVPU '+av+'. ':''}Bruker ${nm(sedM)}. Mulig overdosering eller akkumulering (sjekk nyrefunksjon).`,'Bør sederende legemidler holdes tilbake eller reduseres?',['lmh'],'news-sed');
+const sick=has('met','sglt2','acei','arb','arni','loop','tiaz','mra','nsaid');
+if(sick.length&&(N.sum>=5||(L('temp')!=null&&L('temp')>=38.1)||(L('bts')!=null&&L('bts')<=100)))add(2,'NEWS2','Akutt sykdom: vurder midlertidig pause',`Ved feber, dehydrering eller lavt BT kan ${nm(sick)} gi akutt nyresvikt, laktacidose eller ketoacidose. LMH anbefaler midlertidig seponering ved akutt dehydrering.`,'Skal noen av disse pauses til pasienten spiser og drikker normalt?',['lmh','dmp'],'news-sick')}}
+
 // blodprøver og vitale
 const na=L('na'),k=L('k'),hb=L('hb'),inr=L('inr'),tsh=L('tsh'),ca=L('ca'),dg=L('digk'),bts=L('bts'),pu=L('puls'),alb=L('alb'),b12=L('b12v'),vd=L('vitdv'),a1c=L('hba1c'),alat=L('alat');
 if(na!=null&&na<135){const c=meds.filter(m=>['ssri','snri','tca','tiaz','cbz','aed','ppi','loop','mirt','ap','aph','nsaid'].includes(m.gk)||(m.d&&/tramadol/i.test(m.d.n)));add(na<130?3:2,'Blodprøver',`Natrium ${na}`,`Hyponatremi gir forvirring, fall og ustøhet.${c.length?' Mulige årsaker blant legemidlene: '+nm(c)+'.':''}`,'Kan hyponatremien være legemiddelutløst? Når skal Na kontrolleres?',['lmh'])}
@@ -703,6 +735,7 @@ document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el.dataset.k]??''}
 $('labs').innerHTML=LABS.map(([k,t,u])=>`<div><label for="lab-${k}">${t}${u?' <span style="font-weight:400">('+u+')</span>':''}</label><input id="lab-${k}" data-lab="${k}" ${k==='labdato'?'type="date"':'inputmode="decimal"'} value="${esc(S.lab[k]??'')}"></div>`).join('');
 $('dx').innerHTML=DX.map(([k,t])=>`<label class="chip${S.dx.includes(k)?' on':''}"><input type="checkbox" data-dx="${k}"${S.dx.includes(k)?' checked':''}>${t}</label>`).join('');
 $('sym').innerHTML=SYM.map(([k,t])=>`<label class="chip${S.sym.includes(k)?' on':''}"><input type="checkbox" data-sym="${k}"${S.sym.includes(k)?' checked':''}>${t}</label>`).join('');
+$('news').innerHTML=NEWSF.map(([k,t,u])=>`<div><label for="lab-${k}">${t} <span style="font-weight:400">(${u})</span></label><input id="lab-${k}" data-lab="${k}" inputmode="decimal" value="${esc(S.lab[k]??'')}"></div>`).join('')+NEWSS.map(([k,t,o])=>`<div><label for="lab-${k}">${t}</label><select id="lab-${k}" data-lab="${k}">${o.map(([v,l])=>`<option value="${v}"${(S.lab[k]||o[0][0])===v?' selected':''}>${l}</option>`).join('')}</select></div>`).join('');
 $('mfs').innerHTML=MFS.map(([k,t,o])=>`<div><label for="mfs-${k}">${t}</label><select id="mfs-${k}" data-mfs="${k}">${o.map(([v,l])=>`<option value="${v}"${mfsVal(k)===v?' selected':''}>${l} (${v})</option>`).join('')}</select></div>`).join('');
 $('prep').innerHTML=PREP.map((t,i)=>`<label><input type="checkbox" data-prep="${i}"${S.prep[i]?' checked':''}>${t}</label>`).join('');
 renderMeds();renderCases();
@@ -737,6 +770,7 @@ ${own.length?`<p style="margin:6px 0 2px"><b>Andre funn:</b></p><ul style="margi
 <p class="src" style="margin:4px 0"><a href="${fkUrl(n)}" target="_blank" rel="noopener">Søk i Felleskatalogen</a> · <a href="https://www.legemiddelhandboka.no/" target="_blank" rel="noopener">Legemiddelhåndboka</a> · <a href="https://www.bivirkningssok.no/" target="_blank" rel="noopener">Bivirkningssøk</a>${AI?` · <button class="sm" data-ailook="${esc(m.id)}">Slå opp med Claude</button>`:''}</p></div>`}).join(''):'<p class="note">Ingen legemidler lagt inn.</p>');
 if(AI)$('aibox')?.classList.remove('hide');
 MFS.forEach(([k])=>{const el=$('mfs-'+k);if(el&&!(S.mfs&&S.mfs[k]!=null))el.value=mfsGuess(k)});
+{const N=news();$('newsres').innerHTML=N.any?`<span class="pill">NEWS2 <b>${N.sum}</b> · ${N.risk} risiko${N.complete?'':' (ufullstendig)'}</span>`:'<span class="note">Fyll inn verdiene for å beregne NEWS2.</span>'}
 const ms=mfsScore();$('mfsres').innerHTML=`<span class="pill">Morse-skår <b>${ms}</b> · ${mfsLvl(ms)} risiko</span>`;
 $('jtext').value=journal(R);
 }
@@ -756,6 +790,7 @@ L.push(`Legemiddelsamstemming: ${fast} faste og ${beh} behovslegemidler registre
 L.push('');
 if(labs.length||C.nyre!=null)L.push(`Prøvesvar og målinger: ${labs.join(', ')}${C.nyre!=null?`. Beregnet ${C.src} ${C.nyre} mL/min`:''}.`);
 L.push(`Observasjoner: ${sx.length?sx.join(', ').toLowerCase():'ingen spesielle registrert'}${S.symFree?'. '+S.symFree:''}.`);
+{const N=news();if(N.any){const lab={rf:'RF',spo2:'SpO₂',o2:'O₂',bts:'BT sys',puls:'puls',acvpu:'ACVPU',temp:'temp'};L.push(`NEWS2: ${N.sum} (${N.risk.toLowerCase()} risiko${N.complete?'':', ufullstendig'}). Delpoeng: ${Object.entries(N.p).map(([k,v])=>lab[k]+' '+v).join(', ')}.`)}}
 L.push(`Fallrisiko: Morse Fall Scale ${ms} (${mfsLvl(ms).toLowerCase()} risiko).`);
 L.push(`Antikolinerg belastning: ACB-skår ${R.acb}.`);
 {const ai=S.aiIx&&S.aiIx.sig===medSig()?(S.aiIx.par||[]).filter(x=>x&&x.a):[];
