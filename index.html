@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forberedelse til legemiddelgjennomgang</title>
+<meta name="claude:search" content="Et arbeidsverktøy for sykepleiere som forbereder legemiddelsamstemming og legemiddelgjennomgang for eldre og skrøpelige pasienter. Man legger inn anonym pasientinfo, blodprøver, diagnoser, legemidler og observasjoner, og får røde flagg, indikasjonssjekk, nyredosering, antikolinerg belastning, fallrisikoskår (Morse), STOPP/START, interaksjonsanalyse, en liste med problemstillinger til legevisitt og et forslag til sykepleiejournal.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#12355b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LMG-forberedelse">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1a2b);--ink:light-dark(#10233d,#e8eef6);--mut:light-dark(#4d5f78,#a9b8cc);
+--band:light-dark(#12355b,#0a2440);--bandink:#ffffff;--card:light-dark(#f3f6fa,#15263c);--line:light-dark(#d5dde8,#2a3d57);
+--red:light-dark(#c8102e,#ff6b7d);--redbg:light-dark(#fde8eb,#3a1520);--amb:light-dark(#9a5b00,#ffc46b);--ambbg:light-dark(#fff3dc,#3a2a10);
+--blue:light-dark(#1f5fa8,#8cbcff);--bluebg:light-dark(#e6f0fb,#13304f);--ok:light-dark(#1d6b3a,#7fd8a0);--acc:#ff5a3c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+header{background:var(--band);color:var(--bandink);padding:22px 16px 18px}
+header .in,main{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 8px;font-weight:800}
+header p{margin:0;max-width:70ch;opacity:.9}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.bar select,.bar input{background:#ffffff1a;color:#fff;border:1px solid #ffffff55}
+.bar select option{color:#10233d}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:20px 16px 60px}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}#res{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}}
+section{margin-bottom:26px}
+h2{font-size:22px;margin:0 0 10px;line-height:1.15}
+h3{font-size:17px;margin:16px 0 6px}
+.note{color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.grid>div{display:flex;flex-direction:column;justify-content:flex-end}
+label{display:block;font-size:14px;color:var(--mut);font-weight:600}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:70px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--band);color:#fff;border-color:var(--band)}
+:root[data-theme=dark] button.pri{background:#2e6bb0;border-color:#2e6bb0}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;user-select:none;min-height:36px;background:var(--bg)}
+.chip input{width:auto;min-height:0;margin:0}
+.chip.on{background:var(--band);color:#fff;border-color:var(--band)}
+.calc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pill{background:var(--card);border-radius:8px;padding:6px 10px;font-size:14px}
+.pill b{font-size:18px}
+.med{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--bg)}
+.med .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.med .top strong{font-size:17px}
+.med .g{font-size:13px;color:var(--mut)}
+.med .row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;margin-top:8px;align-items:end}
+@media(max-width:560px){.med .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.med details{margin-top:6px;font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px}
+.t3{background:var(--redbg);color:var(--red)}.t2{background:var(--ambbg);color:var(--amb)}.t1{background:var(--bluebg);color:var(--blue)}.t0{background:var(--card);color:var(--ok)}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.f{border-left:5px solid var(--line);background:var(--card);border-radius:0 8px 8px 0;padding:8px 12px;margin-bottom:8px}
+.f.l3{border-color:var(--red);background:var(--redbg)}.f.l2{border-color:var(--amb);background:var(--ambbg)}.f.l1{border-color:var(--blue);background:var(--bluebg)}
+.f b{display:block}
+.f p{margin:2px 0;font-size:15px}
+.f .src{font-size:13px}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.sum div{border-radius:10px;padding:10px;text-align:center;background:var(--card)}
+.sum b{display:block;font-size:30px;line-height:1}
+.sum .r{background:var(--redbg);color:var(--red)}.sum .a{background:var(--ambbg);color:var(--amb)}
+.vis li{margin-bottom:8px}
+.vis label{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-weight:400;font-size:15px}
+.vis input{width:22px;min-height:22px;flex:none;margin-top:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button[aria-selected=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.ai{border:1px dashed var(--blue);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:15px}
+.ai pre{white-space:pre-wrap;font:inherit;margin:0}
+.hide{display:none!important}
+.warn{background:var(--ambbg);border-radius:8px;padding:8px 12px;font-size:14px}
+ul{padding-left:20px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}th,td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--mut)}
+.prep label{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-weight:400;font-size:15px;margin-bottom:6px}
+.prep input{width:22px;min-height:22px;flex:none;margin-top:2px}
+footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:var(--mut)}
+@media(max-width:600px){.sum b{font-size:24px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="in">
+<h1>Forberedelse til legemiddelgjennomgang</h1>
+<p>For sykepleiere: legg inn pasientens data, så får du røde flagg og forslag til hva som bør tas opp på legevisitt. Bruk bare en anonym kode, aldri navn eller fødselsnummer.</p>
+<div class="bar">
+<label for="case" style="color:#fff">Pasient</label>
+<select id="case" style="max-width:240px"></select>
+<button class="sm" id="newcase">Ny pasient</button>
+<button class="sm" id="delcase">Slett denne</button>
+</div>
+</div></header>
+
+<main>
+<div id="form">
+<section>
+<h2>Pasient</h2>
+<div class="grid">
+<div><label for="code">Anonym kode</label><input id="code" data-k="code" placeholder="f.eks. P-01"></div>
+<div><label for="alder">Alder (år)</label><input id="alder" data-k="alder" type="number" inputmode="numeric"></div>
+<div><label for="kjonn">Kjønn</label><select id="kjonn" data-k="kjonn"><option value="">–</option><option value="K">Kvinne</option><option value="M">Mann</option></select></div>
+<div><label for="vekt">Vekt (kg)</label><input id="vekt" data-k="vekt" type="number" inputmode="decimal"></div>
+<div><label for="hoyde">Høyde (cm)</label><input id="hoyde" data-k="hoyde" type="number" inputmode="decimal"></div>
+<div><label for="cfs">Skrøpelighet (CFS 1–9)</label><select id="cfs" data-k="cfs"><option value="">–</option><option value="3">1–3 Sprek</option><option value="4">4 Sårbar</option><option value="5">5 Lett skrøpelig</option><option value="6">6 Moderat skrøpelig</option><option value="7">7 Alvorlig skrøpelig</option><option value="8">8 Svært alvorlig</option><option value="9">9 Terminal</option></select></div>
+<div><label for="bo">Bosted</label><select id="bo" data-k="bo"><option value="">–</option><option>Sykehjem langtid</option><option>Sykehjem korttid</option><option>Hjemmetjeneste</option><option>Sykehus</option></select></div>
+</div>
+<div class="grid" style="margin-top:10px">
+<div><label for="adm">Legemiddeladministrasjon</label><select id="adm" data-k="adm"><option value="">–</option><option>Tar selv</option><option>Dosett (selv)</option><option>Dosett fylt av hjemmetjenesten</option><option>Multidose</option><option>Personalet gir alt</option></select></div>
+<div><label for="alk">Alkohol</label><select id="alk" data-k="alk"><option value="">–</option><option>Ingen</option><option>Lite/av og til</option><option>Daglig/mye</option></select></div>
+<div><label for="roy">Røyk</label><select id="roy" data-k="roy"><option value="">–</option><option>Nei</option><option>Ja</option><option>Tidligere</option></select></div>
+<div><label for="kogf">Kognitiv funksjon</label><select id="kogf" data-k="kogf"><option value="">–</option><option>Normal</option><option>Lett svikt</option><option>Moderat/alvorlig svikt</option></select></div>
+<div><label for="adl">ADL</label><select id="adl" data-k="adl"><option value="">–</option><option>Selvhjulpen</option><option>Trenger noe hjelp</option><option>Avhengig av hjelp</option></select></div>
+</div>
+<div style="margin-top:10px"><label for="cave">CAVE / kjente legemiddelreaksjoner</label><input id="cave" data-k="cave"></div>
+</section>
+
+<section>
+<h2>Blodprøver og målinger</h2>
+<div class="grid" id="labs"></div>
+<div class="calc" id="calc"></div>
+<p class="note">Kreatininclearance regnes med Cockcroft-Gault når vekt er lagt inn, eGFR med CKD-EPI 2021. Nyredosering i Felleskatalogen bruker ofte clearance, så den brukes når den finnes.</p>
+</section>
+
+<section>
+<h2>Diagnoser</h2>
+<div class="chips" id="dx"></div>
+<div style="margin-top:10px"><label for="dxfree">Andre diagnoser (fritekst)</label><input id="dxfree" data-k="dxFree"></div>
+</section>
+
+<section>
+<h2>Legemidler i bruk</h2>
+<p class="note">Skriv virkestoff eller produktnavn. Kjente legemidler gjenkjennes automatisk; ukjente kan slås opp i Felleskatalogen<span class="ai-only hide"> eller med Claude</span>.</p>
+<div class="add"><input id="medin" list="medlist" placeholder="f.eks. Eliquis, sertralin, Paralgin forte" autocomplete="off"><button class="pri" id="medadd">Legg til</button></div>
+<datalist id="medlist"></datalist>
+<div id="meds" style="margin-top:12px"></div>
+</section>
+
+<section>
+<h2>Sykepleiers observasjoner</h2>
+<p class="note">Funksjonssvikt som tretthet, kognitiv svikt, delir, svimmelhet, fall og ernæringssvikt kan skyldes legemidler.</p>
+<div class="chips" id="sym"></div>
+<div style="margin-top:10px"><label for="symfree">Andre observasjoner</label><textarea id="symfree" data-k="symFree"></textarea></div>
+</section>
+
+<section>
+<h2>Fallrisiko</h2>
+<p class="note">Morse Fall Scale. 0–24 lav, 25–44 moderat, 45 eller mer høy risiko. Svarene foreslås ut fra det som er lagt inn, men du velger selv.</p>
+<div class="grid" id="mfs"></div>
+<div class="calc" id="mfsres"></div>
+</section>
+
+<section>
+<h2>Legemiddelsamstemming</h2>
+<div class="prep" id="prep"></div>
+</section>
+</div>
+
+<div id="res">
+<div class="tabs" role="tablist">
+<button role="tab" id="tab-f" aria-selected="true">Funn</button>
+<button role="tab" id="tab-v" aria-selected="false">Til legevisitt</button>
+<button role="tab" id="tab-m" aria-selected="false">Per legemiddel</button>
+</div>
+<div id="pf"></div>
+<div id="pv" class="hide"></div>
+<div id="pm" class="hide"></div>
+</div>
+<section id="journal" style="grid-column:1/-1;margin:0">
+<h2>Forslag til sykepleiejournal</h2>
+<p class="note">Teksten lages fra det som er lagt inn og krysset av over. Rediger fritt før du kopierer; den lages på nytt når du endrer data i verktøyet.</p>
+<textarea id="jtext" style="min-height:320px;font-size:15px"></textarea>
+<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center"><button class="pri" id="jcopy">Kopier journaltekst</button><span id="jcopied" class="note" aria-live="polite"></span></div>
+</section>
+</main>
+
+<footer>
+<p><b>Beslutningsstøtte, ikke fasit.</b> Regelsettet er bygd på DMPs sjekkliste for legemiddelgjennomgang (okt. 2025), Norsk legemiddelhåndbok «Eldre og legemidler» (rev. 17.08.2026) og «Legemiddelgjennomgang» med STOPP v3, START v3, STOPPFrail-2 og STOPPFall (norske oversettelser), samt ACB-skalaen. Det er forenklet. Kontroller alltid i
+<a href="https://www.felleskatalogen.no/">Felleskatalogen</a>,
+<a href="https://www.legemiddelhandboka.no/">Legemiddelhåndboka</a> (kap. G24 og G27),
+<a href="https://www.metodebok.no/">Metodebok for sykehjemsmedisin</a>,
+<a href="https://legeappen.no/">Legeappen</a>,
+<a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
+<a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon desember 2026.</p>
+</footer>
+
+<script>
+{
+const DX=[['ht','Hypertensjon'],['hs','Hjertesvikt'],['af','Atrieflimmer'],['ihd','Koronarsykdom/angina'],['slag','Hjerneslag/TIA'],['vte','DVT/lungeemboli'],['lip','Høyt kolesterol'],['dm','Diabetes type 2'],['ckd','Kronisk nyresykdom'],['odem','Ødem'],['kols','KOLS'],['astma','Astma'],['demens','Demens/kognitiv svikt'],['bpsd','Uro/aggresjon ved demens'],['dep','Depresjon'],['angst','Angst'],['sovn','Søvnvansker'],['psyk','Psykose'],['bipolar','Bipolar lidelse'],['pd','Parkinson'],['epi','Epilepsi'],['smerte','Smerter/artrose'],['nevrosmerte','Nevropatisk smerte'],['ra','Revmatoid artritt'],['pmr','Polymyalgia revmatika'],['gikt','Urinsyregikt'],['op','Osteoporose/lavenergibrudd'],['vitd','Vitamin D-mangel'],['fall','Fall/fallrisiko'],['gerd','Refluks/ulcus'],['obst','Obstipasjon'],['kvalme','Kvalme'],['blaere','Overaktiv blære'],['bph','Prostatahyperplasi'],['uvi','Residiverende UVI'],['hypot','Hypotyreose'],['anemi','Anemi/jernmangel'],['b12','B12-mangel'],['glaukom','Glaukom'],['allergi','Allergi/kløe'],['rls','Urolige bein'],['hypok','Hypokalemi'],['pall','Palliativ fase']];
+const DXN=Object.fromEntries(DX);
+const SYM=[['fall','Fall'],['svim','Svimmelhet'],['orto','Ortostatisk BT-fall'],['forv','Forvirring/delir'],['kogn','Økende kognitiv svikt'],['tretthet','Søvnighet/tretthet'],['uro','Uro/agitasjon'],['obst','Obstipasjon'],['munn','Munntørrhet'],['urinret','Urinretensjon'],['inkont','Inkontinens'],['kvalme','Kvalme'],['matlyst','Nedsatt matlyst/vekttap'],['diare','Diaré'],['blod','Blødning/blåmerker'],['odem','Ødem'],['hoste','Tørrhoste'],['brady','Lav puls'],['hypogl','Føling/lavt blodsukker'],['svelg','Svelgvansker'],['smerte','Dårlig smertelindret'],['sovn','Dårlig søvn'],['etterl','Tar ikke legemidlene som forskrevet'],['kateter','Permanent urinkateter'],['inkpers','Vedvarende inkontinens']];
+const LABS=[['kreat','Kreatinin','µmol/L'],['egfr','eGFR (lab)','mL/min'],['na','Natrium','mmol/L'],['k','Kalium','mmol/L'],['hb','Hb','g/dL'],['hba1c','HbA1c','mmol/mol'],['inr','INR',''],['alat','ALAT','U/L'],['alb','Albumin','g/L'],['tsh','TSH','mIE/L'],['ca','Kalsium (korr.)','mmol/L'],['b12v','B12','pmol/L'],['vitdv','25-OH vit D','nmol/L'],['digk','Digoksin-kons.','nmol/L'],['crp','CRP','mg/L'],['bts','BT systolisk','mmHg'],['btd','BT diastolisk','mmHg'],['puls','Puls','/min'],['labdato','Dato prøver','']];
+const PREP=['Beste kilde brukt (PLL, Kjernejournal, multidose, epikrise, egen liste)','Bekreftet med pasient eller den som gir legemidlene','Etterlevelse avklart (tar pasienten det som står?)','CAVE / legemiddelreaksjoner registrert','Behovsmedisiner og hvor ofte de brukes','Reseptfrie legemidler, kosttilskudd og naturlegemidler','Sprøyter, inhalatorer, plaster, dråper, stikkpiller, kremer og salver','Faste legemidler som ikke tas daglig (f.eks. ukentlig)','Reseptformidleren kontrollert for doble/uaktuelle resepter','Blodprøver tatt (nyrefunksjon m.m.) eller bestilt','Andre tester vurdert (EKG, BT liggende/stående, MMSE, depresjon)','Pasient/pårørende invitert og spurt om ønsker og behandlingsmål','Vaksinestatus (SYSVAK) sjekket','Behov for hjelp til håndtering / multidose vurdert'];
+
+const MFS=[['hist','Fall siste 3 måneder',[['0','Nei'],['25','Ja']]],['dx2','Mer enn én medisinsk diagnose',[['0','Nei'],['15','Ja']]],['aid','Ganghjelpemiddel',[['0','Ingen / sengeliggende / går med hjelp'],['15','Krykker, stokk eller rullator'],['30','Støtter seg på møbler']]],['iv','Intravenøs tilgang / venekanyle',[['0','Nei'],['20','Ja']]],['gait','Gange / forflytning',[['0','Normal / sengeliggende / immobil'],['10','Svak'],['20','Svekket (ustø, trenger støtte)']]],['ment','Mental status',[['0','Kjenner egne begrensninger'],['15','Overvurderer / glemmer begrensninger']]]];
+const mfsGuess=k=>k==='hist'?((S.dx.includes('fall')||S.sym.includes('fall'))?'25':'0'):k==='dx2'?((S.dx.length+(S.dxFree?1:0))>1?'15':'0'):k==='ment'?((S.dx.includes('demens')||S.sym.includes('forv')||S.sym.includes('kogn'))?'15':'0'):'0';
+const mfsVal=k=>(S.mfs&&S.mfs[k]!=null)?S.mfs[k]:mfsGuess(k);
+const mfsScore=()=>MFS.reduce((s,[k])=>s+Number(mfsVal(k)),0);
+const mfsLvl=x=>x>=45?'Høy':x>=25?'Moderat':'Lav';
+
+/* Legemiddelgrupper: t=navn, ind=diagnoser som gir indikasjon, bv=vanlige/viktige bivirkninger hos eldre, acb=antikolinerg score, fall=fallrisiko, cns=CNS-aktiv */
+const G={
+asa:{t:'Platehemmer (ASA)',ind:['ihd','slag'],bv:'Blødning, mageblødning/ulcus, anemi',tab:1},
+plt:{t:'Platehemmer',ind:['ihd','slag'],bv:'Blødning, blåmerker, dyspné (tikagrelor)',tab:1},
+warf:{t:'Antikoagulant (vitamin K-antagonist)',ind:['af','vte'],bv:'Blødning, hjerneblødning. Mange interaksjoner, INR-kontroll',tab:1,acb:1},
+doak:{t:'Antikoagulant (DOAK)',ind:['af','vte'],bv:'Blødning (mage-tarm, hjerne). Doseres etter nyrefunksjon, alder og vekt',tab:1},
+lmwh:{t:'Lavmolekylært heparin',ind:['vte','af'],bv:'Blødning, trombocytopeni. Akkumulerer ved nedsatt nyrefunksjon'},
+acei:{t:'ACE-hemmer',ind:['ht','hs','ihd','ckd','dm'],bv:'Tørrhoste, hyperkalemi, lavt BT, svimmelhet, nyresvikt ved dehydrering',tab:1,fall:1},
+arb:{t:'Angiotensin II-blokker (ARB)',ind:['ht','hs','ckd','dm'],bv:'Hyperkalemi, lavt BT, svimmelhet, nyresvikt ved dehydrering',tab:1,fall:1},
+arni:{t:'ARNI (hjertesvikt)',ind:['hs'],bv:'Lavt BT, hyperkalemi, nyrepåvirkning, angioødem',fall:1},
+ccb:{t:'Kalsiumblokker',ind:['ht','ihd'],bv:'Ankelødem, hodepine, rødme, svimmelhet',fall:1},
+ccbnd:{t:'Kalsiumblokker (puls-senkende)',ind:['ht','af','ihd'],bv:'Lav puls, AV-blokk, obstipasjon, kan forverre hjertesvikt',fall:1},
+bb:{t:'Betablokker',ind:['ht','hs','af','ihd'],bv:'Lav puls, tretthet, svimmelhet, kalde hender/føtter',fall:1,acb:1},
+loop:{t:'Slyngediuretikum',ind:['hs','odem','ckd'],bv:'Dehydrering, lav K/Na, lavt BT, hyppig vannlating/inkontinens, fall',tab:1,fall:1,acb:1},
+tiaz:{t:'Tiaziddiuretikum',ind:['ht','odem'],bv:'Hyponatremi, hypokalemi, urinsyregikt, svimmelhet',fall:1},
+mra:{t:'Aldosteronantagonist',ind:['hs','ht','odem'],bv:'Hyperkalemi, nyrepåvirkning, gynekomasti'},
+dig:{t:'Digitalisglykosid',ind:['af','hs'],bv:'Kvalme, nedsatt matlyst, forvirring, synsforstyrrelser, lav puls, arytmier',tab:1,acb:1,fall:1},
+nitr:{t:'Nitrat',ind:['ihd'],bv:'Hodepine, lavt BT, svimmelhet',fall:1},
+statin:{t:'Statin',ind:['lip','ihd','slag','dm'],bv:'Muskelsmerter/-svakhet, leverpåvirkning'},
+ezet:{t:'Kolesterolsenkende (ezetimib)',ind:['lip','ihd','slag'],bv:'Mageplager, muskelsmerter'},
+sglt2:{t:'SGLT2-hemmer',ind:['dm','hs','ckd'],bv:'Dehydrering, genital soppinfeksjon, UVI, ketoacidose (sjelden). Pause ved akutt sykdom'},
+amio:{t:'Antiarytmikum',ind:['af'],bv:'Tyreoideapåvirkning, lunge- og leverskade, lysfølsomhet, QT-forlengelse. Mange interaksjoner'},
+alfa:{t:'Alfablokker',ind:['ht','bph'],bv:'Ortostatisk hypotensjon, svimmelhet, fall',fall:1},
+alfau:{t:'Alfablokker (prostata)',ind:['bph'],bv:'Ortostatisk hypotensjon, svimmelhet',fall:1},
+ari:{t:'5-alfa-reduktasehemmer',ind:['bph'],bv:'Nedsatt libido, gynekomasti'},
+met:{t:'Metformin',ind:['dm'],bv:'Mageplager, diaré, nedsatt matlyst, B12-mangel. Laktacidose ved nyresvikt/dehydrering'},
+su:{t:'Sulfonylurea',ind:['dm'],bv:'Hypoglykemi med alvorlige følger, vektøkning',tab:2,fall:1},
+ins:{t:'Insulin',ind:['dm'],bv:'Hypoglykemi, særlig ved nedsatt matlyst og nyrefunksjon',fall:1},
+dpp4:{t:'DPP-4-hemmer',ind:['dm'],bv:'Få. Sjelden pankreatitt, leddsmerter'},
+glp1:{t:'GLP-1-analog',ind:['dm'],bv:'Kvalme, nedsatt matlyst, vekttap (uheldig ved underernæring)'},
+ppi:{t:'Protonpumpehemmer',ind:['gerd'],bv:'Diaré, C. difficile, lav B12/magnesium, hyponatremi, brudd ved langtidsbruk'},
+laxo:{t:'Osmotisk avføringsmiddel',ind:['obst'],bv:'Luftplager, diaré'},
+laxs:{t:'Stimulerende avføringsmiddel',ind:['obst'],bv:'Magekramper, diaré'},
+mcp:{t:'Kvalmestillende (dopaminantagonist)',ind:['kvalme','pall'],bv:'Ekstrapyramidale bivirkninger, parkinsonisme, tardive dyskinesier',fall:1},
+lop:{t:'Stoppende middel',ind:[],bv:'Obstipasjon, ileus',acb:1},
+para:{t:'Paracetamol',ind:['smerte','pall'],bv:'Leverskade ved for høy dose. Maks 3 g/døgn ved lav vekt, underernæring eller leversykdom'},
+nsaid:{t:'NSAID',ind:['smerte','ra','gikt'],bv:'Mageblødning, nyresvikt, forverret hjertesvikt, ødem, høyt BT',tab:1},
+opiw:{t:'Svakt opioid',ind:['smerte'],bv:'Kvalme, obstipasjon, svimmelhet, forvirring, fall. Tramadol: serotonergt syndrom, hyponatremi, kramper',tab:1,fall:1,cns:1,opi:1},
+opi:{t:'Sterkt opioid',ind:['smerte','pall'],bv:'Obstipasjon, kvalme, sedasjon, forvirring, fall, respirasjonsdepresjon',tab:1,fall:1,cns:1,opi:1},
+gaba:{t:'Gabapentinoid',ind:['nevrosmerte','epi','angst'],bv:'Svimmelhet, søvnighet, ødem, fall, misbruk. Doseres etter nyrefunksjon',fall:1,cns:1},
+tca:{t:'Trisyklisk antidepressivum',ind:['dep','nevrosmerte'],bv:'Antikolinerge bivirkninger: forvirring, obstipasjon, urinretensjon, munntørrhet, arytmier, ortostatisme',tab:2,acb:3,fall:1,cns:1},
+ssri:{t:'SSRI',ind:['dep','angst'],bv:'Hyponatremi, blødningsrisiko, kvalme, søvnforstyrrelser, fall',tab:1,fall:1,cns:1},
+snri:{t:'SNRI',ind:['dep','angst','nevrosmerte'],bv:'Hyponatremi, kvalme, svette, høyt BT, blødningsrisiko',tab:1,fall:1,cns:1,acb:1},
+mirt:{t:'Antidepressivum (sederende)',ind:['dep','sovn'],bv:'Søvnighet, vektøkning, ødem, svimmelhet',fall:1,cns:1,acb:1},
+benzo:{t:'Benzodiazepin',ind:['angst','sovn','epi','pall'],bv:'Avhengighet, døsighet, ustøhet, fall, kognitiv svikt',tab:1,fall:1,cns:1},
+z:{t:'Z-hypnotikum',ind:['sovn'],bv:'Avhengighet, døsighet neste dag, fall, forvirring',tab:1,fall:1,cns:1},
+mela:{t:'Melatonin',ind:['sovn'],bv:'Få. Hodepine, døsighet'},
+ap:{t:'Antipsykotikum',ind:['psyk','bpsd','bipolar'],bv:'Parkinsonisme, sedasjon, fall, ortostatisme, QT-forlengelse, økt risiko for hjerneslag og død ved demens',tab:2,fall:1,cns:1},
+aph:{t:'Antipsykotikum (lavpotent, sterkt antikolinergt)',ind:['psyk','kvalme','pall'],bv:'Kraftig sedasjon, ortostatisme, antikolinerge bivirkninger',tab:2,acb:3,fall:1,cns:1},
+ah1:{t:'Antihistamin 1. generasjon',ind:['allergi','sovn','kvalme'],bv:'Antikolinerge bivirkninger: forvirring, sedasjon, obstipasjon, urinretensjon',tab:2,acb:3,fall:1,cns:1},
+ah2:{t:'Antihistamin 2. generasjon',ind:['allergi'],bv:'Lite sedasjon'},
+che:{t:'Kolinesterasehemmer',ind:['demens'],bv:'Kvalme, diaré, vekttap, lav puls, synkope, urininkontinens'},
+mem:{t:'Memantin',ind:['demens'],bv:'Svimmelhet, hodepine, obstipasjon',cns:1},
+ldopa:{t:'Levodopa',ind:['pd','rls'],bv:'Ortostatisme, hallusinasjoner, kvalme, dyskinesier',fall:1,cns:1},
+dopag:{t:'Dopaminagonist',ind:['pd','rls'],bv:'Hallusinasjoner, søvnanfall, impulskontrollforstyrrelser, ødem',fall:1,cns:1},
+aed:{t:'Antiepileptikum',ind:['epi'],bv:'Tretthet, svimmelhet, irritabilitet',fall:1,cns:1},
+cbz:{t:'Antiepileptikum (enzyminduktor)',ind:['epi','nevrosmerte','bipolar'],bv:'Hyponatremi, svimmelhet, ataksi. Mange interaksjoner',fall:1,cns:1,acb:2},
+blaere:{t:'Antikolinergikum mot overaktiv blære',ind:['blaere'],bv:'Antikolinerge bivirkninger: forvirring, obstipasjon, munntørrhet, urinretensjon',tab:2,acb:3,fall:1},
+mirab:{t:'Beta-3-agonist (blære)',ind:['blaere'],bv:'Økt BT, puls, UVI'},
+levo:{t:'Tyreoideahormon',ind:['hypot'],bv:'Ved overdosering: hjertebank, atrieflimmer, beintap'},
+pred:{t:'Kortikosteroid (systemisk)',ind:['pmr','ra','kols','astma'],bv:'Benskjørhet, høyt blodsukker, høyt BT, muskelsvinn, tynn hud, uro/delir',tab:1,acb:1},
+bisf:{t:'Bisfosfonat',ind:['op'],bv:'Spiserørsirritasjon (tas fastende, stående), kjeve-osteonekrose'},
+deno:{t:'Denosumab',ind:['op'],bv:'Hypokalsemi. Må ikke avbrytes uten plan (rebound-brudd)'},
+cad:{t:'Kalsium + vitamin D',ind:['op','vitd','fall'],bv:'Obstipasjon, hyperkalsemi'},
+vitd:{t:'Vitamin D',ind:['vitd','op','fall'],bv:'Hyperkalsemi ved høye doser'},
+iron:{t:'Jern',ind:['anemi'],bv:'Obstipasjon, kvalme, mørk avføring'},
+b12:{t:'Vitamin B12',ind:['b12','anemi'],bv:'Få'},
+fol:{t:'Folsyre',ind:['anemi'],bv:'Få'},
+saba:{t:'Korttidsvirkende beta-2-agonist',ind:['astma','kols'],bv:'Skjelving, hjertebank, lav kalium'},
+lama:{t:'Langtidsvirkende antikolinergikum (inhalasjon)',ind:['kols'],bv:'Munntørrhet, urinretensjon, glaukom'},
+ics:{t:'Inhalasjonssteroid + LABA',ind:['astma','kols'],bv:'Soppinfeksjon i munn, heshet, lungebetennelse ved KOLS'},
+lt:{t:'Leukotrienantagonist',ind:['astma'],bv:'Mareritt, uro, depresjon'},
+allo:{t:'Urinsyresenkende',ind:['gikt'],bv:'Utslett (sjelden alvorlig). Doseres etter nyrefunksjon'},
+kolk:{t:'Kolkisin',ind:['gikt'],bv:'Diaré, kvalme. Toksisk ved nyresvikt og interaksjoner'},
+kcl:{t:'Kaliumtilskudd',ind:['hypok'],bv:'Mageirritasjon, hyperkalemi'},
+tmp:{t:'Antibiotikum (trimetoprim)',ind:['uvi'],bv:'Hyperkalemi, utslett, benmargspåvirkning med metotreksat'},
+nitro:{t:'Antibiotikum (nitrofurantoin)',ind:['uvi'],bv:'Lunge- og leverreaksjoner ved langtidsbruk, nevropati. Virker dårlig ved nedsatt nyrefunksjon'},
+meten:{t:'Urinveisantiseptikum',ind:['uvi'],bv:'Kvalme, mageplager'},
+mtx:{t:'Metotreksat',ind:['ra'],bv:'Benmargssvikt, leverskade, munnsår. Tas én gang i uken',tab:1},
+lith:{t:'Litium',ind:['bipolar','dep'],bv:'Tremor, nyrepåvirkning, hypotyreose. Smalt terapeutisk vindu',cns:1},
+eye:{t:'Øyedråper mot glaukom',ind:['glaukom'],bv:'Lokal irritasjon. Timolol kan gi lav puls og bronkospasme'},
+kinin:{t:'Kinin',ind:[],bv:'Arytmier, trombocytopeni, syns- og hørselsforstyrrelser'}
+};
+
+/* Legemidler: n=virkestoff, b=produktnavn, g=gruppe, a=ATC, acb=overstyrer gruppe */
+const D=[
+['Acetylsalisylsyre','Albyl-E, Magnyl, Hjertemagnyl','asa','B01AC06'],
+['Klopidogrel','Plavix','plt','B01AC04'],['Tikagrelor','Brilique','plt','B01AC24'],
+['Warfarin','Marevan','warf','B01AA03'],
+['Apiksaban','Eliquis','doak','B01AF02'],['Rivaroksaban','Xarelto','doak','B01AF01'],['Dabigatran','Pradaxa','doak','B01AE07'],['Edoksaban','Lixiana','doak','B01AF03'],
+['Dalteparin','Fragmin','lmwh','B01AB04'],['Enoksaparin','Klexane, Inhixa','lmwh','B01AB05'],
+['Enalapril','Renitec','acei','C09AA02'],['Ramipril','Triatec, Ramipril','acei','C09AA05'],['Lisinopril','Zestril','acei','C09AA03'],
+['Losartan','Cozaar','arb','C09CA01'],['Kandesartan','Atacand','arb','C09CA06'],['Valsartan','Diovan','arb','C09CA03'],['Irbesartan','Aprovel','arb','C09CA04'],
+['Sakubitril/valsartan','Entresto','arni','C09DX04'],
+['Amlodipin','Norvasc','ccb','C08CA01'],['Nifedipin','Adalat Oros','ccb','C08CA05',{acb:1}],['Lerkanidipin','Zanidip','ccb','C08CA13'],
+['Verapamil','Isoptin','ccbnd','C08DA01'],['Diltiazem','Cardizem','ccbnd','C08DB01'],
+['Metoprolol','Selo-Zok, Metoprolol','bb','C07AB02'],['Bisoprolol','Emconcor','bb','C07AB07'],['Karvedilol','Carvedilol','bb','C07AG02'],['Atenolol','Tenormin','bb','C07AB03'],['Propranolol','Pranolol','bb','C07AA05'],
+['Furosemid','Diural, Lasix, Furix','loop','C03CA01'],['Bumetanid','Burinex','loop','C03CA02'],
+['Hydroklortiazid','Esidrex, i kombinasjoner','tiaz','C03AA03'],['Bendroflumetiazid','Centyl','tiaz','C03AB01'],
+['Spironolakton','Spirix, Aldactone','mra','C03DA01'],['Eplerenon','Inspra','mra','C03DA04'],
+['Digoksin','Digoxin','dig','C01AA05'],
+['Isosorbidmononitrat','Imdur, Monoket','nitr','C01DA14',{acb:1}],['Nitroglyserin','Nitroglycerin, Nitrolingual','nitr','C01DA02'],
+['Atorvastatin','Lipitor','statin','C10AA05'],['Simvastatin','Zocor','statin','C10AA01'],['Rosuvastatin','Crestor','statin','C10AA07'],['Ezetimib','Ezetrol','ezet','C10AX09'],
+['Dapagliflozin','Forxiga','sglt2','A10BK01'],['Empagliflozin','Jardiance','sglt2','A10BK03'],
+['Amiodaron','Cordarone','amio','C01BD01'],
+['Doksazosin','Carduran','alfa','C02CA04'],['Tamsulosin','Omnic','alfau','G04CA02'],['Alfuzosin','Xatral','alfau','G04CA01'],['Finasterid','Proscar','ari','G04CB01'],['Dutasterid','Avodart','ari','G04CB02'],
+['Metformin','Glucophage, Metformin','met','A10BA02'],
+['Glimepirid','Amaryl','su','A10BB12'],['Glipizid','Mindiab','su','A10BB07'],['Gliklazid','Diamicron','su','A10BB09'],
+['Insulin','Insulatard, Lantus, Toujeo, NovoRapid, Humalog, Abasaglar, Tresiba, NovoMix','ins','A10A'],
+['Sitagliptin','Januvia','dpp4','A10BH01'],['Linagliptin','Trajenta','dpp4','A10BH05'],
+['Semaglutid','Ozempic, Rybelsus','glp1','A10BJ06'],['Liraglutid','Victoza','glp1','A10BJ02'],['Dulaglutid','Trulicity','glp1','A10BJ05'],
+['Omeprazol','Losec','ppi','A02BC01'],['Esomeprazol','Nexium','ppi','A02BC05'],['Pantoprazol','Somac, Pantoprazol','ppi','A02BC02'],['Lansoprazol','Lanzo','ppi','A02BC03'],
+['Laktulose','Duphalac','laxo','A06AD11'],['Makrogol','Movicol, Laxabon','laxo','A06AD65'],['Natriumpikosulfat','Laxoberal','laxs','A06AB08'],['Bisakodyl','Dulcolax','laxs','A06AB02'],
+['Metoklopramid','Afipran','mcp','A03FA01'],['Loperamid','Imodium','lop','A07DA03'],
+['Paracetamol','Paracet, Pinex, Panodil','para','N02BE01'],
+['Ibuprofen','Ibux, Ibumetin','nsaid','M01AE01'],['Naproksen','Napren, Naproxen','nsaid','M01AE02'],['Diklofenak','Voltaren, Cataflam','nsaid','M01AB05'],['Celekoksib','Celebra','nsaid','M01AH01'],['Etorikoksib','Arcoxia','nsaid','M01AH05'],
+['Tramadol','Nobligan, Tramadol','opiw','N02AX02',{acb:1}],['Kodein + paracetamol','Paralgin forte, Pinex Forte, Paralgin minor','opiw','N02AJ06',{acb:1}],
+['Oksykodon','OxyNorm, OxyContin, Oxycodone','opi','N02AA05'],['Morfin','Dolcontin, Morfin','opi','N02AA01',{acb:1}],['Buprenorfin','Norspan (plaster)','opi','N02AE01'],['Fentanyl','Durogesic (plaster), Fentanyl','opi','N02AB03',{acb:1}],['Hydromorfon','Palladon','opi','N02AA03'],
+['Gabapentin','Neurontin','gaba','N03AX12'],['Pregabalin','Lyrica, Pregabalin','gaba','N03AX16'],
+['Amitriptylin','Sarotex','tca','N06AA09'],['Nortriptylin','Noritren','tca','N06AA10'],['Klomipramin','Anafranil','tca','N06AA04'],
+['Sertralin','Zoloft, Sertralin','ssri','N06AB06'],['Escitalopram','Cipralex','ssri','N06AB10'],['Citalopram','Cipramil','ssri','N06AB04',{acb:1}],['Paroksetin','Seroxat','ssri','N06AB05',{acb:3}],['Fluoksetin','Fontex','ssri','N06AB03',{acb:1}],
+['Venlafaksin','Efexor','snri','N06AX16'],['Duloksetin','Cymbalta','snri','N06AX21'],
+['Mirtazapin','Remeron','mirt','N06AX11'],['Mianserin','Tolvon','mirt','N06AX03'],['Trazodon','Trazodon','mirt','N06AX05'],
+['Oksazepam','Sobril','benzo','N05BA04'],['Diazepam','Stesolid, Vival','benzo','N05BA01',{acb:1,lang:1}],['Alprazolam','Xanor','benzo','N05BA12',{acb:1}],['Nitrazepam','Mogadon','benzo','N05CD02',{lang:1}],['Flunitrazepam','Flunipam','benzo','N05CD03',{lang:1}],['Klonazepam','Rivotril','benzo','N03AE01',{lang:1}],
+['Zopiklon','Imovane, Zopiclone','z','N05CF01'],['Zolpidem','Stilnoct','z','N05CF02'],
+['Melatonin','Circadin, Melatonin','mela','N05CH01'],
+['Haloperidol','Haldol','ap','N05AD01',{acb:1}],['Risperidon','Risperdal','ap','N05AX08',{acb:1}],['Olanzapin','Zyprexa','ap','N05AH03',{acb:3}],['Kvetiapin','Seroquel','ap','N05AH04',{acb:3}],['Aripiprazol','Abilify','ap','N05AX12',{acb:1}],
+['Levomepromazin','Nozinan','aph','N05AA02'],['Klorprotiksen','Truxal','aph','N05AF03'],
+['Prometazin','Phenergan','ah1','R06AD02'],['Hydroksyzin','Atarax','ah1','N05BB01'],['Alimemazin','Vallergan','ah1','R06AD01'],['Klemastin','Tavegyl','ah1','R06AA04'],
+['Cetirizin','Zyrtec, Cetirizin','ah2','R06AE07'],['Loratadin','Clarityn','ah2','R06AX13'],['Desloratadin','Aerius','ah2','R06AX27'],
+['Donepezil','Aricept','che','N06DA02'],['Rivastigmin','Exelon (plaster)','che','N06DA03'],['Galantamin','Reminyl','che','N06DA04'],['Memantin','Ebixa','mem','N06DX01'],
+['Levodopa/benserazid','Madopar','ldopa','N04BA02'],['Levodopa/karbidopa','Sinemet, Duodopa','ldopa','N04BA02'],['Pramipeksol','Sifrol','dopag','N04BC05'],['Ropinirol','Requip','dopag','N04BC04'],
+['Levetiracetam','Keppra','aed','N03AX14'],['Lamotrigin','Lamictal','aed','N03AX09'],['Valproat','Orfiril, Depakote','aed','N03AG01'],['Karbamazepin','Tegretol','cbz','N03AF01'],['Fenytoin','Epinat','cbz','N03AB02'],
+['Tolterodin','Detrusitol','blaere','G04BD07'],['Solifenacin','Vesicare','blaere','G04BD08'],['Oksybutynin','Kentera (plaster), Ditropan','blaere','G04BD04'],['Fesoterodin','Toviaz','blaere','G04BD11'],['Mirabegron','Betmiga','mirab','G04BD12'],
+['Levotyroksin','Levaxin, Euthyrox','levo','H03AA01'],
+['Prednisolon','Prednisolon','pred','H02AB06'],
+['Alendronat','Fosamax, Alendronat','bisf','M05BA04'],['Zoledronsyre','Aclasta','bisf','M05BA08'],['Denosumab','Prolia','deno','M05BX04'],
+['Kalsium + vitamin D','Calcigran Forte, Nycoplus Kalsium+D','cad','A12AX'],['Kolekalsiferol (vitamin D)','Divisun, Nycoplus D-vitamin','vitd','A11CC05'],
+['Jern','Duroferon, Niferex, Ferromax','iron','B03A'],['Cyanokobalamin (B12)','Behepan, B12-vitamin','b12','B03BA01'],['Folsyre','Folsyre','fol','B03BB01'],
+['Salbutamol','Ventoline, Airomir','saba','R03AC02'],['Tiotropium','Spiriva','lama','R03BB04'],['Ipratropium','Atrovent','lama','R03BB01'],['Budesonid/formoterol','Symbicort, Bufomix','ics','R03AK07'],['Salmeterol/flutikason','Seretide','ics','R03AK06'],['Montelukast','Singulair','lt','R03DC03'],
+['Allopurinol','Zyloric, Allopurinol','allo','M04AA01'],['Kolkisin','Colrefuz','kolk','M04AC01'],
+['Kaliumklorid','Kajos, Kaleorid, Slow-K','kcl','A12BA01'],
+['Trimetoprim','Trimetoprim','tmp','J01EA01'],['Nitrofurantoin','Furadantin','nitro','J01XE01'],['Metenamin','Hiprex','meten','J01XX05'],
+['Metotreksat','Metex, Metotreksat','mtx','L04AX03'],['Litium','Lithionit','lith','N05AN01'],
+['Latanoprost','Xalatan','eye','S01EE01'],['Timolol øyedråper','Timosan, Timolol','eye','S01ED01'],
+['Kinin','Kinin','kinin','M09AA01']
+].map(([n,b,g,a,o])=>Object.assign({n,b,g,a},o||{}));
+const byName={};D.forEach(d=>{byName[d.n.toLowerCase()]=d;d.b.split(',').forEach(x=>{const k=x.trim().toLowerCase().replace(/\s*\(.*\)/,'');if(k)byName[k]=byName[k]||d})});
+
+const SRC={
+dmp:['DMP sjekkliste','https://www.dmp.no/globalassets/documents/bivirkninger-og-sikkerhet/rad-til-helsepersonell/legemiddelgjennomgang/sjekkliste-for-legemiddelgjennomgang.pdf'],
+lmh:['Legemiddelhåndboka G24','https://www.legemiddelhandboka.no/'],
+mb:['Metodebok sykehjemsmedisin','https://www.metodebok.no/'],
+la:['Legeappen','https://legeappen.no/'],
+hb:['Helsebiblioteket','https://www.helsebiblioteket.no/'],
+int:['interaksjoner.no','https://www.interaksjoner.no/'],
+biv:['bivirkningssok.no','https://www.bivirkningssok.no/'],
+trapp:['trappned.no','https://trappned.no/'],
+fk:['Felleskatalogen','https://www.felleskatalogen.no/']
+};
+const fkUrl=n=>'https://www.felleskatalogen.no/medisin/sok?sokord='+encodeURIComponent(n);
+
+/* ---------- lagring ---------- */
+const KEY='lmg.v1';
+const blank=()=>({id:'c'+Date.now(),code:'',alder:'',kjonn:'',vekt:'',cfs:'',bo:'',cave:'',lab:{},dx:[],dxFree:'',meds:[],sym:[],symFree:'',prep:{},excl:{},notes:''});
+const sample=()=>Object.assign(blank(),{id:'eks',code:'Eksempel (oppdiktet)',alder:'88',kjonn:'K',vekt:'51',cfs:'6',bo:'Sykehjem langtid',cave:'Penicillin (utslett)',
+lab:{kreat:'118',na:'131',k:'5.3',hb:'10.9',inr:'',alb:'33',bts:'108',btd:'62',puls:'58'},
+dx:['af','hs','ht','demens','op','smerte','fall'],
+meds:[['Apiksaban','5 mg x 2'],['Acetylsalisylsyre','75 mg x 1'],['Furosemid','40 mg x 1'],['Ramipril','5 mg x 1'],['Spironolakton','25 mg x 1'],['Metoprolol','50 mg x 1'],['Sertralin','50 mg x 1'],['Zopiklon','3,75 mg kveld'],['Kodein + paracetamol','2 tabl ved behov',1],['Tolterodin','2 mg x 2'],['Pantoprazol','40 mg x 1'],['Donepezil','10 mg x 1']].map(([n,dose,beh],i)=>({id:'m'+i,name:n,key:n,dose,behov:!!beh,ind:''})),
+sym:['svim','obst','forv']});
+let DB;try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!DB||!DB.cases||!DB.cases.length)DB={cur:'eks',cases:[sample()]};
+let S=DB.cases.find(c=>c.id===DB.cur)||DB.cases[0];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isNaN(x)?null:x};
+const doseNum=s=>{const m=String(s||'').replace(',','.').match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):null};
+
+/* ---------- beregninger ---------- */
+function calc(){
+const a=num(S.alder),w=num(S.vekt),cr=num(S.lab.kreat),f=S.kjonn==='K';
+let egfr=num(S.lab.egfr),crcl=null,src='';
+if(a&&cr&&S.kjonn){const sc=cr/88.4,k=f?0.7:0.9,al=f?-0.241:-0.302;
+const e=142*Math.pow(Math.min(sc/k,1),al)*Math.pow(Math.max(sc/k,1),-1.2)*Math.pow(0.9938,a)*(f?1.012:1);
+if(egfr==null)egfr=Math.round(e);
+if(w)crcl=Math.round((140-a)*w*(f?1.04:1.23)/cr)}
+const nyre=crcl??egfr;src=crcl!=null?'CrCl':egfr!=null?'eGFR':'';
+return{a,w,cr,f,egfr,crcl,nyre,src};
+}
+
+/* ---------- regelmotor ---------- */
+function analyze(){
+const C=calc(),F=[];
+const meds=S.meds.map(m=>{const d=m.key?D.find(x=>x.n===m.key):null;const g=d?G[d.g]:null;
+return Object.assign({},m,{d,g,gk:d?d.g:null,acb:d?(d.acb??g.acb??0):(m.ai&&num(m.ai.acb))||0})});
+const fast=meds.filter(m=>!m.behov);
+const has=(...gs)=>meds.filter(m=>gs.includes(m.gk));
+const nm=arr=>arr.map(m=>m.d?m.d.n:m.name).join(', ');
+const dx=k=>S.dx.includes(k);
+const sym=k=>S.sym.includes(k);
+const L=k=>num(S.lab[k]);
+const add=(lvl,cat,t,d,q,src,id)=>F.push({lvl,cat,t,d,q,src:src||[],id:id||(cat+':'+t)});
+const old=C.a!=null&&C.a>=65, vold=C.a!=null&&C.a>=75, frail=num(S.cfs)>=6||dx('pall'), sfrail=num(S.cfs)>=7||dx('pall')||S.adl==='Avhengig av hjelp'&&num(S.cfs)>=6;
+const bpM0=has('acei','arb','arni','ccb','ccbnd','bb','loop','tiaz','mra','alfa','alfau','nitr');const bmi=(C.w&&num(S.hoyde))?C.w/Math.pow(num(S.hoyde)/100,2):null;
+
+// polyfarmasi
+if(fast.length>=10)add(3,'Polyfarmasi',`${fast.length} faste legemidler`,'Svært høyt antall. Økt risiko for bivirkninger, interaksjoner og feil.','Gjennomgå behovet for hvert legemiddel – hva kan trappes ned eller seponeres?',['dmp','trapp']);
+else if(fast.length>=5)add(2,'Polyfarmasi',`${fast.length} faste legemidler`,'Pasienter med 4 eller flere legemidler bør ha legemiddelgjennomgang minst årlig.','Er alle legemidlene fortsatt nødvendige?',['dmp']);
+
+// indikasjon
+meds.forEach(m=>{if(!m.d)return;const ok=m.g.ind.some(dx)||m.ind.trim();
+const covered=(m.gk==='kcl'&&has('loop','tiaz').length)||m.gk==='ppi'||((m.gk==='laxo'||m.gk==='laxs')&&has('opi','opiw').length)||((m.gk==='cad'||m.gk==='vitd')&&(num(S.cfs)>=5||/sykehjem/i.test(S.bo)));
+if(!ok&&!covered)
+add(2,'Indikasjon',`${m.d.n}: ingen registrert indikasjon`,`Vanlig bruk: ${m.g.ind.map(k=>DXN[k]).join(', ')||'se Felleskatalogen'}. Ingen av disse er registrert hos pasienten.`,`Hva er indikasjonen for ${m.d.n}, og har pasienten fortsatt nytte av det?`,['fk','dmp'],'ind:'+m.d.n)});
+meds.filter(m=>!m.d).forEach(m=>add(1,'Ukjent legemiddel',`${m.name}: ikke i regelsettet`,'Sjekk indikasjon, bivirkninger og nyredosering i Felleskatalogen'+(AI?', eller slå opp med Claude under «Per legemiddel».':'.'),'',['fk'],'unk:'+m.name));
+// PPI uten tydelig indikasjon
+has('ppi').forEach(m=>{if(!dx('gerd')&&!m.ind.trim()&&!has('nsaid','asa','plt','warf','doak','pred').length)add(2,'Indikasjon',`${m.d.n} uten tydelig indikasjon`,'Langvarig PPI (>8 uker) uten klar indikasjon gir økt risiko for C. difficile, brudd, lav B12 og magnesium.','Kan PPI trappes ned til laveste dose, behovsbruk eller seponeres?',['lmh','trapp'],'ind:'+m.d.n)});
+
+// dobbeltforskrivning
+const cnt={};fast.forEach(m=>{if(m.gk)cnt[m.gk]=(cnt[m.gk]||[]).concat(m)});
+Object.entries(cnt).forEach(([g,a])=>{if(a.length>1&&!['ins','laxo','laxs','eye','ics','saba','lama'].includes(g))add(2,'Dobbeltforskrivning',`To legemidler i samme gruppe: ${nm(a)}`,`Begge er ${G[g].t.toLowerCase()}.`,`Er det bevisst å bruke ${nm(a)} samtidig?`,['dmp'])});
+
+// antikolinerg belastning
+const acbM=meds.filter(m=>m.acb>0),acb=acbM.reduce((s,m)=>s+m.acb,0);
+if(acb>=3)add(3,'Antikolinerg belastning',`ACB-skår ${acb}`,`Bidrag: ${acbM.map(m=>(m.d?m.d.n:m.name)+' ('+m.acb+')').join(', ')}. Skår ≥3 gir økt risiko for kognitiv svikt, delir, fall og død.`,'Kan legemidlene med høyest antikolinerg effekt byttes eller seponeres?',['lmh']);
+else if(acb>0&&dx('demens'))add(2,'Antikolinerg belastning',`ACB-skår ${acb} hos pasient med demens`,`Bidrag: ${acbM.map(m=>(m.d?m.d.n:m.name)+' ('+m.acb+')').join(', ')}.`,'Er de antikolinerge legemidlene nødvendige?',['lmh']);
+
+// fall og CNS
+const fallM=fast.filter(m=>m.g&&m.g.fall),cnsM=fast.filter(m=>m.g&&m.g.cns);
+if(cnsM.length>=3)add(3,'Fallrisiko',`${cnsM.length} CNS-aktive legemidler`,`${nm(cnsM)}. Tre eller flere CNS-aktive legemidler øker risikoen for fall og forvirring (STOPP).`,'Kan noen av de CNS-aktive legemidlene trappes ned?',['lmh','trapp']);
+if((dx('fall')||sym('fall')||sym('svim')||sym('orto'))&&fallM.length&&mfsScore()<45)add(3,'Fallrisiko','Fall/svimmelhet og fallrisikolegemidler',`Pasienten har fall eller svimmelhet og bruker ${nm(fallM)} (STOPPFall).`,'Kan fallrisikolegemidler reduseres? Bør BT måles liggende og stående?',['lmh']);
+
+{const ms=mfsScore();const tap=fallM.filter(m=>['benzo','z','ap','aph','opi','opiw','ssri','snri','mirt','tca'].includes(m.gk));if(ms>=45)add(3,'Fallrisiko',`Høy fallrisiko (Morse ${ms})`,`${fallM.length?'Fallrisikolegemidler (STOPPFall): '+nm(fallM)+'.':'Ingen kjente fallrisikolegemidler registrert.'}${tap.length?' Må vanligvis trappes gradvis ned: '+nm(tap)+'.':''} Ved høy fallrisiko bør legemidler, ortostatisk BT, syn, vitamin D og tiltak (hoftebeskytter, sensor, fysioterapi) vurderes.`,'Hvilke legemidler kan endres for å redusere fallrisikoen? Bør BT måles liggende/stående?',['lmh','mb'],'mfs');
+else if(ms>=25&&fallM.length)add(2,'Fallrisiko',`Moderat fallrisiko (Morse ${ms})`,`Fallrisikolegemidler: ${nm(fallM)}.`,'Kan noen av fallrisikolegemidlene reduseres?',['lmh'],'mfs')}
+
+// tabell 1/2 fra DMP + spesifikke
+has('benzo','z').forEach(m=>add(m.d.lang&&old?3:2,'Risikolegemiddel',`${m.d.n}${m.d.lang?' (lang halveringstid)':''}`,'Avhengighet, døsighet, ustøhet og fall. Velg lav dose av ett virkestoff med kort halveringstid i en begrenset periode. Melatonin kan prøves.',`Kan ${m.d.n} trappes ned eller tidsbegrenses?`,['dmp','trapp'],'r:'+m.d.n));
+has('tca','ah1','aph').forEach(m=>old&&add(3,'Bør unngås >65 år',m.d.n,G[m.gk].bv+'.',`Bør ${m.d.n} erstattes med et legemiddel uten antikolinerg effekt?`,['dmp'],'r:'+m.d.n));
+has('blaere').forEach(m=>old&&add(dx('demens')?3:2,'Bør unngås >65 år',m.d.n,'Antikolinergt middel mot overaktiv blære: forvirring, obstipasjon, urinretensjon. Vurder blæretrening, utstyr eller mirabegron.',`Har ${m.d.n} effekt, og kan det seponeres?`,['dmp'],'r:'+m.d.n));
+has('su').forEach(m=>old&&add(3,'Bør unngås >65 år',m.d.n,'Risiko for alvorlig hypoglykemi.',`Bør ${m.d.n} byttes til et legemiddel med lavere hypoglykemirisiko?`,['dmp'],'r:'+m.d.n));
+has('ap').forEach(m=>add(dx('demens')||dx('bpsd')?3:2,'Bør unngås >65 år',m.d.n,'Antipsykotika gir økt risiko for hjerneslag og død ved demens, parkinsonisme, fall og QT-forlengelse. Ved uro: vurder smerte, miljøtiltak og årsaker først.',`Er ${m.d.n} fortsatt nødvendig? Er det satt dato for evaluering?`,['dmp','mb'],'r:'+m.d.n));
+has('opiw').forEach(m=>{if(old&&/tramadol/i.test(m.d.n))add(3,'Bør unngås >65 år','Tramadol','Tramadol bør unngås til eldre: serotonergt syndrom, hyponatremi, kramper, forvirring.','Kan tramadol byttes til paracetamol fast og evt. et annet opioid?',['dmp'],'r:tram');
+if(/kodein/i.test(m.d.n)&&old)add(2,'Risikolegemiddel','Kodein','Usikker og varierende effekt (CYP2D6), obstipasjon og forvirring hos eldre.','Er paracetamol fast forsøkt? Trengs kodein?',['lmh'],'r:kod')});
+has('nsaid').forEach(m=>add(old?3:2,'Risikolegemiddel',m.d.n,'NSAID: mageblødning, nyresvikt, forverret hjertesvikt og høyt BT. Paracetamol 1 g inntil x 4 bør forsøkes først. Bør kun brukes ved behov, evt. med PPI.',`Kan ${m.d.n} seponeres eller bare brukes kort tid ved behov?`,['dmp'],'r:'+m.d.n));
+has('asa').forEach(m=>{const d=doseNum(m.dose);if(d&&d>75)add(2,'Dosering',`ASA ${d} mg`,'ASA bør ikke gis over 75 mg daglig som platehemmer.','Bør ASA-dosen være 75 mg?',['dmp'],'asa-dose')});
+has('mtx').forEach(m=>add(2,'Risikolegemiddel','Metotreksat','Risiko for alvorlig forgiftning hvis tatt daglig i stedet for ukentlig.','Er ukedosering tydelig i kurven/multidose?',['dmp']));
+has('kinin').forEach(()=>add(3,'Bør unngås','Kinin mot leggkramper','Lite effekt, risiko for alvorlige bivirkninger (arytmi, trombocytopeni).','Kan kinin seponeres?',['lmh']));
+has('mcp').forEach(m=>{if(dx('pd'))add(3,'Legemiddel og sykdom',`${m.d.n} ved Parkinson`,'Dopaminantagonist forverrer parkinsonisme.','Kan et annet kvalmestillende brukes (f.eks. domperidon etter vurdering)?',['lmh'])});
+if(has('opi','opiw').filter(m=>!m.behov).length&&!has('laxo','laxs').length)add(2,'Mangler behandling','Fast opioid uten avføringsmiddel','Laksantia bør gis forebyggende ved fast opioidbruk.','Skal pasienten ha fast avføringsmiddel?',['dmp']);
+
+// legemiddel-sykdom
+if(dx('demens'))has('benzo','z').forEach(m=>add(3,'Legemiddel og sykdom',`${m.d.n} ved demens`,'Benzodiazepiner og z-hypnotika forverrer kognisjon og øker fallrisiko.',`Kan ${m.d.n} trappes ned?`,['lmh','mb'],'r:'+m.d.n));
+if(dx('pd'))has('ap').forEach(m=>{if(!/kvetiapin/i.test(m.d.n))add(3,'Legemiddel og sykdom',`${m.d.n} ved Parkinson`,'Forverrer parkinsonisme. Kvetiapin i lav dose er vanligvis foretrukket.','Bør antipsykotikum byttes eller seponeres?',['lmh'])});
+if(dx('hs'))has('nsaid','ccbnd').forEach(m=>add(3,'Legemiddel og sykdom',`${m.d.n} ved hjertesvikt`,m.gk==='nsaid'?'NSAID gir væskeretensjon og forverret hjertesvikt.':'Verapamil/diltiazem kan forverre hjertesvikt med redusert EF.',`Bør ${m.d.n} seponeres?`,['lmh']));
+if(dx('glaukom')||dx('bph')||sym('urinret'))meds.filter(m=>m.acb>=2).forEach(m=>add(2,'Legemiddel og sykdom',`${m.d?m.d.n:m.name}: antikolinerg effekt`,'Kan gi urinretensjon og forverre trangvinkelglaukom.','Er dette legemidlet nødvendig?',['lmh']));
+if(dx('astma'))has('bb','eye').forEach(m=>{if(/propranolol|karvedilol|timolol/i.test(m.d.n))add(3,'Legemiddel og sykdom',`${m.d.n} ved astma`,'Ikke-selektiv betablokker kan gi bronkospasme.','Bør det byttes til selektiv betablokker?',['lmh'])});
+if(dx('epi'))has('opiw').forEach(m=>{if(/tramadol/i.test(m.d.n))add(2,'Legemiddel og sykdom','Tramadol ved epilepsi','Senker krampeterskelen.','Bør tramadol seponeres?',['lmh'])});
+if(dx('kols')&&has('benzo').length)add(2,'Legemiddel og sykdom','Benzodiazepin ved KOLS','Risiko for respirasjonsdepresjon.','Kan benzodiazepin unngås?',['lmh']);
+if((dx('obst')||sym('obst'))){const o=meds.filter(m=>(m.g&&(m.g.opi||['iron','cad','ccbnd','ap','tca','blaere','aph','ah1'].includes(m.gk)))||m.acb>=2);if(o.length)add(2,'Bivirkning?','Obstipasjon',`Kan forsterkes av: ${nm(o)}.`,'Kan noen av disse reduseres, eller trengs bedre avføringsregime?',['biv'],'sym:obst')}
+
+// START / manglende behandling
+const ac=has('warf','doak','lmwh');
+if(dx('af')&&!ac.length&&!dx('pall'))add(2,'Mangler behandling','Atrieflimmer uten antikoagulasjon','De fleste eldre med atrieflimmer har indikasjon for antikoagulasjon (CHA₂DS₂-VA), også ved fallrisiko, med mindre det er tatt et bevisst valg.','Er det tatt stilling til antikoagulasjon? Er beslutningen dokumentert?',['lmh','mb']);
+if(dx('af')&&has('asa').length&&!dx('ihd')&&!dx('slag'))add(2,'Indikasjon','ASA ved atrieflimmer','ASA har ikke plass som slagforebygging ved atrieflimmer.','Hva er indikasjonen for ASA?',['lmh']);
+if(dx('hs')&&!has('acei','arb','arni').length)add(1,'Mangler behandling','Hjertesvikt uten ACE-hemmer/ARB/ARNI','Kan være riktig (lavt BT, nyrefunksjon), men bør være et bevisst valg.','Er hjertesviktbehandlingen optimal ut fra pasientens mål?',['lmh']);
+if(dx('op')&&!has('bisf','deno').length&&!frail)add(1,'Mangler behandling','Osteoporose uten beinbehandling','Bisfosfonat eller denosumab er aktuelt ved lavenergibrudd/osteoporose.','Bør osteoporosebehandling startes?',['lmh']);
+if((dx('op')||dx('fall'))&&!has('cad','vitd').length)add(1,'Mangler behandling','Fall/osteoporose uten vitamin D','Kalsium/vitamin D er vanlig ved osteoporose og hos sykehjemspasienter.','Skal pasienten ha vitamin D (og kalsium)?',['mb']);
+if(dx('hypot')&&!has('levo').length)add(1,'Mangler behandling','Hypotyreose uten levotyroksin','','Er hypotyreosen behandlet?',['lmh']);
+if((dx('kols')||dx('astma'))&&!has('saba','lama','ics').length)add(1,'Mangler behandling','KOLS/astma uten inhalasjonsmiddel','','Er inhalasjonsbehandling og inhalasjonsteknikk vurdert?',['lmh']);
+if(dx('dep')&&!has('ssri','snri','mirt','tca').length)add(1,'Ubehandlet?','Depresjon uten antidepressivum','Kan være riktig, men vurder om depresjonen er fulgt opp.','Hvordan følges depresjonen opp?',['mb']);
+
+// STOPPFrail-2 (alvorlig skrøpelig / begrenset levetid)
+if(sfrail){const SF=(ms,t,d,q)=>{if(ms.length)add(2,'STOPPFrail',`${t}: ${nm(ms)}`,d,q,['lmh'],'sf:'+t)};
+SF(has('statin','ezet'),'Lipidsenkende','STOPPFrail: liten nytte ved begrenset gjenstående levetid.','Kan lipidsenkende seponeres?');
+SF(has('asa','plt').filter(()=>!dx('ihd')&&!dx('slag')),'Platehemmer uten kjent karsykdom','Primærforebygging har ikke dokumentert nytte; ASA som slagprofylakse ved atrieflimmer har liten effekt og øker blødningsfaren.','Kan platehemmeren seponeres?');
+SF(has('nitr').filter(()=>!dx('ihd')),'Nitrat uten sikker koronarsykdom','Nitrater reduserer ikke dødelighet. Trappes ned hvis ingen angina siste 12 mnd.','Har pasienten hatt angina siste år?');
+SF(has('bisf','deno'),'Osteoporosemiddel','STOPPFrail: liten nytte ved kort forventet levetid. Denosumab må ikke stoppes uten plan.','Er osteoporosebehandling fortsatt hensiktsmessig?');
+SF(has('cad','vitd'),'Kalsium/vitamin D','STOPPFrail: mangler klar evidens hos denne gruppen, unntatt ved dokumentert mangel.','Kan kalsium/vitamin D seponeres?');
+SF(has('nsaid').filter(m=>!m.behov),'Fast NSAID','Økt risiko for blødning, nyresvikt og hjertesvikt ved bruk ≥ 2 mnd.','Kan NSAID seponeres?');
+SF(has('pred').filter(m=>!m.behov),'Langvarig prednisolon','Risiko for brudd, myopati og ulcus ved bruk ≥ 2 mnd. Trappes forsiktig ned.','Kan prednisolon trappes ned?');
+SF(has('ppi').filter(m=>!m.behov),'PPI','Reduser dosen etter 8 uker full dose, med mindre vedvarende dyspepsi.','Kan PPI-dosen reduseres?');
+SF(has('lt').filter(()=>!dx('astma')),'Montelukast uten astma','Ingen dokumentert effekt ved KOLS.','Kan montelukast seponeres?');
+SF(has('mem').filter(()=>S.kogf==='Moderat/alvorlig svikt'),'Memantin ved moderat/alvorlig demens','Avsluttes under observasjon, med mindre tydelig effekt på APSD.','Kan memantin seponeres?');
+SF(has('blaere','mirab').filter(()=>sym('inkpers')),'Blæremiddel ved vedvarende inkontinens','Ingen nytte ved vedvarende, irreversibel inkontinens.','Kan blæremidlet seponeres?');
+SF(has('alfau','ari').filter(()=>sym('kateter')),'Prostatamiddel med permanent kateter','Ingen nytte ved permanent blærekateter.','Kan prostatamidlet seponeres?');
+SF(has('fol').filter(()=>!has('mtx').length),'Folsyre','Avsluttes etter endt kur (1–4 mnd), unntatt ved malnutrisjon eller metotreksat.','Er folsyrekuren ferdig?');
+const bpS=has('acei','arb','arni','ccb','ccbnd','bb','loop','tiaz','mra','alfa','alfau','nitr');if(L('bts')!=null&&L('bts')<130&&bpS.length)add(2,'STOPPFrail',`Systolisk BT ${L('bts')} hos alvorlig skrøpelig`,`Passende BT-mål hos skrøpelige er 130–160. Vurder forsiktig nedtrapping av ${nm(bpS)} (sjekk andre indikasjoner, f.eks. frekvenskontroll eller hjertesvikt).`,'Kan blodtrykksbehandlingen trappes ned?',['lmh'],'sf:bt');
+if(has('met','su','ins','dpp4','glp1','sglt2').length&&L('hba1c')!=null&&L('hba1c')<58)add(2,'STOPPFrail','Mulig overbehandling av diabetes',`HbA1c ${L('hba1c')}. STOPPFrail: unngå HbA1c-mål under 58 mmol/mol; målet er å unngå symptomer.`,'Kan diabetesbehandlingen lempes?',['lmh'],'sf:dm')}
+else if(frail){const p=has('statin','ezet','bisf').concat(has('asa').filter(()=>!dx('ihd')&&!dx('slag')));
+if(p.length)add(1,'Skrøpelig','Forebyggende legemidler hos skrøpelig pasient',`${nm(p)}. Vurder om forventet risikoreduksjon er klinisk meningsfull ut fra skrøpelighet, tid til effekt og forventet levetid (LMH: Eldre og legemidler).`,'Er forebyggende legemidler i tråd med behandlingsmålene?',['lmh']);
+if(has('su','ins').length&&L('hba1c')!=null&&L('hba1c')<58)add(2,'Skrøpelig','Mulig overbehandling av diabetes',`HbA1c ${L('hba1c')} på insulin/sulfonylurea hos skrøpelig pasient.`,'Kan diabetesbehandlingen lempes for å unngå føling?',['lmh'])}
+
+// STOPP v3 – flere kriterier
+{const SP=(lvl,ms,t,d,q,id)=>{if(ms.length)add(lvl,'STOPP',t,d,q,['lmh'],'stopp:'+(id||t))};
+SP(2,has('warf').filter(()=>dx('af')),'Warfarin som antikoagulant ved atrieflimmer','STOPP C11: DOAK er like effektiv og sikrere, med mindre mekanisk klaff, mitralstenose eller CrCl <15.','Er warfarin valgt av en spesiell grunn?');
+SP(1,has('bb').filter(m=>dx('ht')&&!dx('af')&&!dx('hs')&&!dx('ihd')),'Betablokker som eneste indikasjon hypertensjon','STOPP B5: ingen tydelig dokumentert effekt ved ukomplisert hypertensjon.','Har betablokkeren annen indikasjon?');
+SP(2,has('loop').filter(()=>!dx('hs')&&!dx('ckd')),'Slyngediuretikum uten hjertesvikt/nyresvikt','STOPP B7/B8: ikke førstevalg ved hypertensjon eller ankelødem. Ved ødem: heving av bena, kompresjon.','Hva er indikasjonen for diuretikumet?');
+SP(2,has('amio').filter(()=>dx('af')),'Amiodaron ved atrieflimmer','STOPP B6: høyere bivirkningsrisiko enn betablokker, digoksin, verapamil eller diltiazem som førstevalg.','Er amiodaron fortsatt riktig valg?');
+SP(3,has('che').filter(()=>L('puls')!=null&&L('puls')<60),'Kolinesterasehemmer ved puls under 60','STOPP D17: risiko for ledningsforstyrrelser, synkope og skader.','Bør kolinesterasehemmeren reduseres eller seponeres? EKG?');
+SP(3,has('ssri').filter(()=>L('na')!=null&&L('na')<130),'SSRI ved natrium under 130','STOPP D6: kan forverre eller utløse hyponatremi.','Bør SSRI seponeres eller byttes?');
+SP(2,has('benzo').filter(()=>dx('bpsd')),'Benzodiazepin ved uro/agitasjon ved demens','STOPP D9: ingen evidens for effekt.','Kan benzodiazepinet trappes ned?');
+SP(2,has('ap').filter(m=>/kvetiapin/i.test(m.d.n)&&dx('sovn')&&!dx('psyk')),'Kvetiapin som sovemiddel','STOPP D16: risiko for forvirring, lavt BT, fall.','Kan kvetiapin seponeres?');
+SP(2,has('aph').filter(()=>dx('demens')||dx('bpsd')||dx('psyk')),'Fentiazin/lavpotent antipsykotikum som førstevalg','STOPP D21: høy risiko for antikolinerg toksisitet. Unntak: levomepromazin som antiemetikum i lindrende fase.','Finnes tryggere alternativ?');
+SP(2,has('ah1').filter(()=>dx('sovn')||dx('allergi')),'1. generasjons antihistamin mot søvn/allergi','STOPP D24/D25: tryggere alternativer finnes.','Kan det byttes (2. generasjon ved allergi)?');
+SP(2,has('mem').filter(()=>dx('epi')),'Memantin ved epilepsi','STOPP D19: økt risiko for anfall.','Bør memantin seponeres?');
+SP(2,has('ldopa','dopag').filter(()=>!dx('pd')&&!dx('rls')),'Parkinsonmiddel uten Parkinson/RLS','STOPP D22/D23: ikke ved essensiell tremor eller legemiddelutløst parkinsonisme (forskrivningskaskade).','Hva er indikasjonen?');
+SP(3,has('ap','aph').filter(()=>sym('svelg')),'Antipsykotikum ved svelgvansker','STOPP F7: økt risiko for aspirasjonspneumoni.','Kan antipsykotikum seponeres?');
+SP(2,has('bisf').filter(m=>/alendronat/i.test(m.d.n)&&(dx('gerd')||sym('svelg'))),'Peroralt bisfosfonat ved øvre GI-sykdom/svelgvansker','STOPP H8: risiko for øsofagitt og ulcus.','Bør annen osteoporosebehandling velges?');
+SP(3,has('nsaid').filter(()=>dx('gerd')&&!has('ppi').length),'NSAID ved ulcus/refluks uten PPI','STOPP H1: risiko for nytt ulcus.','Bør NSAID seponeres, eller trengs PPI?');
+SP(2,has('nsaid').filter(()=>!has('ppi').length&&!dx('gerd')),'NSAID uten PPI-beskyttelse','START F3: PPI profylaktisk ved all systemisk NSAID-behandling.','Trengs PPI?');
+SP(2,has('pred').filter(()=>dx('gerd')&&!has('ppi').length),'Prednisolon ved ulcus/refluks uten PPI','STOPP F5: risiko for residiv.','Trengs PPI?');
+SP(2,has('lama').filter(()=>dx('glaukom')||dx('bph')),'Inhalert antikolinergikum ved glaukom/prostatisme','STOPP G3: kan forverre glaukom og gi urinretensjon.','Er dette vurdert?');
+SP(2,has('blaere').filter(()=>dx('glaukom')||dx('bph')),'Blæremiddel ved glaukom/prostatahyperplasi','STOPP I2/I3: forverret glaukom, urinretensjon.','Bør blæremidlet seponeres?');
+SP(2,has('alfa','alfau').filter(()=>sym('orto')),'Alfablokker ved ortostatisk hypotensjon','STOPP I5: risiko for ny synkope.','Kan alfablokkeren seponeres?');
+SP(1,has('mirab').filter(()=>L('bts')!=null&&L('bts')>160),'Mirabegron ved høyt BT','STOPP I6: kan forverre hypertensjon.','');
+SP(2,has('su').filter(m=>/glimepirid/i.test(m.d.n)),'Langtidsvirkende sulfonylurea','STOPP J1: risiko for langvarig hypoglykemi.','Bør glimepirid byttes?');
+SP(2,has('bb').filter(m=>/propranolol|karvedilol/i.test(m.d.n)&&(sym('hypogl'))&&has('su','ins').length),'Ikke-selektiv betablokker ved hyppig føling','STOPP J3: maskerer symptomer på føling.','Bør betablokkeren byttes?');
+SP(2,has('sglt2').filter(()=>(L('bts')!=null&&L('bts')<110)||sym('orto')),'SGLT2-hemmer ved lavt BT','STOPP J4: kan forverre hypotensjon.','Bør SGLT2-hemmer pauses?');
+SP(2,has('opi','opiw').filter(()=>!has('para').length),'Opioid uten paracetamol','STOPP L1: paracetamol i adekvat døgndose er førstevalg.','Er paracetamol fast forsøkt?');
+SP(1,has('opi').filter(m=>!m.behov).filter(()=>!has('opi').some(m=>m.behov)),'Langtidsvirkende opioid uten behovsdose','STOPP L3: risiko for dårlig kontroll av gjennombruddssmerter.','Trengs korttidsvirkende opioid ved behov?');
+SP(2,has('gaba').filter(()=>!dx('nevrosmerte')&&!dx('epi')&&!dx('angst')),'Gabapentinoid uten nevropatisk smerte/epilepsi','STOPP L5: manglende evidens ved ikke-nevropatiske smerter.','Hva er indikasjonen?');
+SP(2,has('para').filter(()=>(bmi!=null&&bmi<18)||(L('alat')!=null&&L('alat')>105)),'Paracetamol ved lav BMI/leverpåvirkning','STOPP L6: maks 3 g/døgn ved BMI <18 eller leversykdom (levertoksisitet).','Er døgndosen under 3 g?');
+SP(1,has('opi','opiw').filter(()=>dx('smerte')&&!dx('pall')&&!dx('nevrosmerte')&&has('opi','opiw').some(m=>!m.behov)),'Fast opioid ved artrosesmerter','STOPP H9: ved langtidsbehandling av artrose overstiger risikoen nytten.','Er opioidet fortsatt nødvendig?');
+SP(2,has('iron').filter(m=>(doseNum(m.dose)||0)>200),'Høy jerndose','STOPP F4: >200 mg elementært jern daglig gir ikke bedre opptak, men mer bivirkninger.','Kan jerndosen reduseres?');
+const ach=meds.filter(m=>m.acb>=2);if(ach.length>=2)add(3,'STOPP',`To eller flere antikolinerge legemidler: ${nm(ach)}`,'STOPP M1: økt risiko for antikolinerg toksisitet (forvirring, obstipasjon, urinretensjon).','Kan ett eller flere byttes eller seponeres?',['lmh'],'stopp:m1');
+// START v3
+const ST=(ms,cond,t,d,q)=>{if(cond&&!ms.length)add(1,'START',t,d,q,['lmh'],'start:'+t)};
+ST(has('statin'),(dx('ihd')||dx('slag'))&&!(num(S.cfs)>=5)&&!dx('pall'),'Karsykdom uten statin','START B2: statin ved kjent koronar/cerebral karsykdom, hvis ikke moderat/alvorlig skrøpelig.','Bør statin startes?');
+ST(has('asa','plt','warf','doak'),(dx('ihd')||dx('slag'))&&!dx('pall'),'Karsykdom uten platehemmer','START C2: platehemmer ved kjent koronar/cerebral karsykdom (eller antikoagulasjon).','Bør platehemmer startes?');
+ST(has('sglt2'),dx('hs')&&!sfrail,'Hjertesvikt uten SGLT2-hemmer','START B8: SGLT2-hemmer ved symptomatisk hjertesvikt, med forsiktighet hos eldre.','Er SGLT2-hemmer vurdert?');
+ST(has('fol'),has('mtx').length>0,'Metotreksat uten folsyre','START H9: folsyre til pasienter som bruker metotreksat.','Skal pasienten ha folsyre?');
+ST(has('ppi'),has('pred').some(m=>!m.behov)&&has('nsaid').length>0,'NSAID + kortikosteroid uten PPI','STOPP H7: økt risiko for ulcus.','Trengs PPI?');
+ST(has('cad','vitd','bisf'),has('pred').some(m=>!m.behov)&&!sfrail,'Langvarig prednisolon uten beinbeskyttelse','START H2: bisfosfonat, vitamin D og kalsium ved langvarig systemisk steroid.','Trengs beinbeskyttelse?');
+// forskrivningskaskader (LMH: Eldre og legemidler)
+const FK=(cond,t,d,q)=>{if(cond)add(2,'Forskrivningskaskade?',t,d,q,['lmh'],'fk:'+t)};
+FK(has('che').length&&has('blaere').length,'Demensmiddel + blæremiddel','Kolinesterasehemmere kan gi urininkontinens. Ble blæremidlet startet for å behandle en bivirkning? De motvirker også hverandre.','Kan inkontinensen skyldes demensmidlet?');
+FK(has('ccb').length&&has('loop','tiaz').length&&!dx('hs'),'Kalsiumblokker + diuretikum uten hjertesvikt','Ankelødem fra kalsiumblokker blir ofte behandlet med diuretikum, som ikke virker på denne typen ødem.','Ble diuretikumet startet pga. ankelødem?');
+FK(has('gaba').length&&has('loop').length&&!dx('hs'),'Gabapentinoid + diuretikum','Pregabalin/gabapentin gir ødem som kan bli behandlet med diuretikum.','Kan ødemet skyldes gabapentinoidet?');
+FK(has('ldopa','dopag').length&&has('ap','mcp').length,'Parkinsonmiddel + antipsykotikum/metoklopramid','Legemiddelutløst parkinsonisme behandlet med parkinsonmiddel (STOPP D23).','Startet parkinsonmidlet etter antipsykotikum/metoklopramid?');
+FK(has('loop','tiaz').length&&has('blaere','mirab').length,'Diuretikum + blæremiddel','Diuretika gir hyppig vannlating og urgeinkontinens som kan bli behandlet med blæremiddel.','Kan doseringstidspunkt for diuretikum endres i stedet?');
+FK(has('acei').length&&sym('hoste'),'ACE-hemmer og hoste','Tørrhoste er en vanlig bivirkning av ACE-hemmer og kan feiltolkes som luftveisplager.','Bør ACE-hemmer byttes til ARB?');
+FK(has('opi','opiw').length&&has('mcp').length,'Opioid + kvalmestillende','Kvalme ved opioid kan gå over etter noen dager; metoklopramid gir egne bivirkninger.','Trengs kvalmemidlet fortsatt?');
+// manglende monitorering (LMH LMG pkt 7)
+const MO=(lvl,cond,t,d,q)=>{if(cond)add(lvl,'Mangler monitorering',t,d,q,['lmh'],'mon:'+t)};
+MO(2,has('acei','arb','arni','mra','loop','tiaz','lith','met','sglt2','kcl').length&&(L('kreat')==null&&L('egfr')==null||L('k')==null),'Nyrefunksjon/elektrolytter','ACE-hemmer/ARB, diuretika, MRA, metformin, SGLT2 og litium krever kontroll av kreatinin og kalium.','Bør kreatinin, natrium og kalium tas?');
+MO(2,has('warf').length&&L('inr')==null,'INR','Warfarin krever regelmessig INR.','Når ble INR sist målt?');
+MO(1,has('dig').length&&L('digk')==null,'Digoksinkonsentrasjon','Hos eldre siktes det mot nedre del av terapiområdet.','Bør digoksin-konsentrasjon måles?');
+MO(1,has('levo').length&&L('tsh')==null,'TSH','Levotyroksin bør følges med TSH.','Når ble TSH sist målt?');
+MO(2,has('lith').length,'Litiumkonsentrasjon','Smalt terapeutisk vindu; nyrefunksjon og stoffskifte må følges.','Er litiumkonsentrasjon målt nylig?');
+MO(1,has('met','ppi').some(m=>!m.behov)&&L('b12v')==null,'B12','Metformin og PPI over tid kan gi B12-mangel.','Bør B12 måles?');
+MO(1,bpM0.length&&L('bts')==null,'Blodtrykk','Blodtrykksbehandling bør følges med BT, gjerne liggende og stående.','Bør BT måles liggende/stående?');
+MO(2,has('che','bb','ccbnd','dig','amio').length>=2&&L('puls')==null,'Puls/EKG','Flere pulssenkende legemidler.','Bør puls måles / EKG tas?');
+// avvikende bruk
+if(sym('etterl'))add(2,'Avvikende bruk','Tar ikke legemidlene som forskrevet','Uoverensstemmelse mellom forskrevet og faktisk bruk er et legemiddelrelatert problem. Årsaken (bivirkning, svelgvansker, kognisjon, uenighet) bør avklares.','Hvilke legemidler gjelder det, og bør regimet forenkles?',['lmh']);
+if(S.alk==='Daglig/mye'&&has('benzo','z','opi','opiw','gaba','ap','aph','ah1','mirt','tca','warf','met').length)add(2,'Avvikende bruk','Alkohol og legemidler','Alkohol forsterker sedasjon og fallrisiko og påvirker blant annet warfarin og metformin.','Er alkoholbruken tatt hensyn til?',['lmh']);
+if(S.adm==='Tar selv'&&(S.kogf==='Lett svikt'||S.kogf==='Moderat/alvorlig svikt'||dx('demens')))add(2,'Avvikende bruk','Tar legemidlene selv ved kognitiv svikt','Risiko for feilbruk. Vurder dosett/multidose eller hjelp fra hjemmetjenesten.','Trengs hjelp til legemiddelhåndtering?',['dmp']);
+}
+
+// nyre
+if(C.nyre!=null){const n=C.nyre,lbl=`${C.src} ${n} mL/min`;
+const R=(lvl,t,d,q)=>add(lvl,'Nyrefunksjon',t,`${lbl}. ${d}`,q,['fk'],'renal:'+t);
+meds.forEach(m=>{if(!m.d)return;const x=m.d.n,dn=doseNum(m.dose);
+if(x==='Metformin'){if(n<30)R(3,'Metformin',"Kontraindisert ved eGFR <30.",'Skal metformin seponeres?');else if(n<45)R(2,'Metformin','Maks 1000 mg/døgn ved 30–44. Pause ved dehydrering/akutt sykdom.','Er metformindosen tilpasset nyrefunksjonen?')}
+if(x==='Apiksaban'){const crit=[C.a>=80,C.w&&C.w<=60,C.cr&&C.cr>=133].filter(Boolean).length;
+if(n<15)R(3,'Apiksaban','Anbefales ikke ved CrCl <15.','Bør antikoagulasjonen endres?');
+else if(crit>=2&&dn&&dn>2.5)R(3,'Apiksaban: dose','Pasienten oppfyller ≥2 av kriteriene alder ≥80, vekt ≤60 kg, kreatinin ≥133 – ved atrieflimmer anbefales 2,5 mg x 2.','Bør apiksaban reduseres til 2,5 mg x 2?');
+else if(crit>=2)R(1,'Apiksaban: dose','Oppfyller ≥2 dosereduksjonskriterier (2,5 mg x 2 ved atrieflimmer). Sjekk at dosen stemmer.','')}
+if(x==='Rivaroksaban'){if(n<15)R(3,x,'Anbefales ikke ved CrCl <15.','Bør antikoagulasjonen endres?');else if(n<50&&dn&&dn>15)R(3,x+': dose','Ved CrCl 15–49 anbefales 15 mg x 1 ved atrieflimmer.','Bør rivaroksaban reduseres til 15 mg?')}
+if(x==='Dabigatran'){if(n<30)R(3,x,'Kontraindisert ved CrCl <30.','Bør dabigatran byttes?');else if((n<50||C.a>=80)&&dn&&dn>110)R(2,x+': dose','110 mg x 2 anbefales ved alder ≥80 og vurderes ved CrCl 30–50.','Bør dabigatran reduseres?')}
+if(x==='Edoksaban'){if(n<15)R(3,x,'Anbefales ikke ved CrCl <15.','');else if((n<=50||(C.w&&C.w<=60))&&dn&&dn>30)R(3,x+': dose','30 mg x 1 ved CrCl 15–50 eller vekt ≤60 kg.','Bør edoksaban reduseres til 30 mg?')}
+if(m.gk==='lmwh'&&n<30)R(2,x,'Akkumulerer ved CrCl <30 – dosejustering/anti-Xa.','Er dosen justert for nyrefunksjon?');
+if(m.gk==='nsaid'&&n<50)R(3,x,'NSAID bør unngås ved nedsatt nyrefunksjon.','Bør NSAID seponeres?');
+if(m.gk==='gaba'&&n<60)R(2,x,'Dosen skal reduseres ved nedsatt nyrefunksjon.','Er dosen tilpasset nyrefunksjonen?');
+if(m.gk==='dig'&&n<50)R(2,x,'Utskilles via nyrene – lavere dose og måling av serumkonsentrasjon.','Bør digoksin-konsentrasjon måles?');
+if(m.gk==='mra'&&n<30)R(3,x,'Risiko for alvorlig hyperkalemi ved eGFR <30.','Bør spironolakton/eplerenon seponeres?');
+if(m.gk==='nitro'&&n<45)R(2,x,'Lite effekt og mer bivirkninger ved eGFR <45.','Bør et annet UVI-middel velges?');
+if(m.gk==='tmp'&&n<30)R(2,x,'Halv dose ved CrCl <30. Risiko for hyperkalemi.','Er dosen justert?');
+if(x==='Morfin'&&n<30)R(3,x,'Aktive metabolitter hoper seg opp – forvirring og sedasjon. Oksykodon eller fentanyl er bedre egnet.','Bør morfin byttes?');
+if(/kodein|tramadol/i.test(x)&&n<30)R(2,x,'Metabolitter hoper seg opp ved nedsatt nyrefunksjon.','Bør opioidet byttes?');
+if(m.gk==='su'&&n<30)R(3,x,'Kraftig økt hypoglykemirisiko.','Bør sulfonylurea seponeres?');
+if(x==='Sitagliptin'&&n<45)R(1,x,'Dosen reduseres (50 mg ved eGFR 30–44, 25 mg <30). Linagliptin trenger ikke dosejustering.','');
+if(m.gk==='sglt2'&&n<25)R(1,x,'Lite blodsukkersenkende effekt ved lav eGFR; sjekk indikasjon.','');
+if(x==='Alendronat'&&n<35)R(2,x,'Anbefales ikke ved CrCl <35.','Bør alendronat byttes?');
+if(x==='Allopurinol'&&n<60)R(1,x,'Lavere startdose og forsiktig opptitrering ved nedsatt nyrefunksjon.','');
+if(x==='Kolkisin'&&n<50)R(2,x,'Dosereduksjon; unngås ved alvorlig nyresvikt.','');
+if(x==='Levetiracetam'&&n<50)R(1,x,'Dosen reduseres ved nedsatt nyrefunksjon.','');
+if(x==='Memantin'&&n<30)R(1,x,'Maks 10 mg ved CrCl 5–29.','');
+if(x==='Solifenacin'&&n<30)R(1,x,'Maks 5 mg ved CrCl <30.','');
+if(x==='Metotreksat'&&n<60)R(3,x,'Økt toksisitet ved nedsatt nyrefunksjon.','Er dosen vurdert opp mot nyrefunksjonen?');
+if(x==='Litium'&&n<60)R(3,x,'Økt risiko for litiumforgiftning.','Måles litiumkonsentrasjon regelmessig?');
+if(x==='Metoklopramid'&&n<60)R(1,x,'Lavere dose ved nedsatt nyrefunksjon.','');
+if(x==='Kaliumklorid'&&n<30)R(2,x,'Risiko for hyperkalemi.','Trengs fortsatt kaliumtilskudd?')})}
+else if(S.meds.length)add(1,'Nyrefunksjon','Nyrefunksjon mangler','Uten kreatinin/eGFR kan ikke dosering vurderes mot nyrefunksjon.','Bør kreatinin/eGFR tas før legemiddelgjennomgangen?',['dmp']);
+
+// interaksjoner (parvis analyse)
+const blod=has('warf','doak','lmwh'),plt=has('asa','plt'),raas=has('acei','arb','arni');
+const IX=[];
+{const mn=m=>m.d?m.d.n:m.name;
+const M=(...ks)=>m=>ks.some(k=>typeof k==='function'?k(m):k[0]==='/'?new RegExp(k.slice(1),'i').test(mn(m)):m.gk===k);
+const RULES=[
+[3,M('warf','doak','lmwh'),M('asa','plt'),'Antikoagulant + platehemmer','Hemmer både koagulasjon og blodplater','Kraftig økt blødningsrisiko. Kombinasjonen bør ha klar og tidsavgrenset indikasjon.','Hva er indikasjonen for kombinasjonen, og når skal platehemmeren stoppes?'],
+[3,M('nsaid'),M('warf','doak','lmwh','asa','plt'),'NSAID + blodfortynnende','NSAID skader magesekkens slimhinne og hemmer blodplatene','Høy risiko for mageblødning. Bør unngås.','Kan NSAID seponeres?'],
+[2,M('ssri','snri'),M('warf','doak','lmwh','asa','plt','nsaid'),'SSRI/SNRI + blodfortynnende/NSAID','Redusert serotonin i blodplatene','Økt blødningsrisiko, særlig fra mage-tarm.','Trengs PPI-beskyttelse, eller kan noe endres?'],
+[2,M('nsaid'),M('pred'),'NSAID + kortikosteroid','Begge øker risiko for magesår','Økt risiko for ulcus og blødning.','Bør NSAID seponeres, eller trengs PPI?'],
+[2,M('nsaid'),M('acei','arb','arni'),'NSAID + ACE-hemmer/ARB','NSAID reduserer nyregjennomblødningen','Nyresvikt, hyperkalemi og svekket blodtrykkseffekt.','Kan NSAID unngås?'],
+[3,M('acei'),M('arb','arni'),'ACE-hemmer + ARB/ARNI','Dobbel RAAS-blokade','Hyperkalemi, lavt BT og nyresvikt.','Bør én av dem seponeres?'],
+[L('k')>5?3:2,M('acei','arb','arni'),M('mra','kcl','tmp'),'Kaliumøkende kombinasjon','Begge øker kalium','Risiko for hyperkalemi'+(L('k')!=null?` (K ${L('k')}).`:'. Kalium bør kontrolleres.'),'Bør kalium kontrolleres oftere eller noe endres?'],
+[3,M('mra'),M('kcl'),'Aldosteronantagonist + kaliumtilskudd','Begge øker kalium','Høy risiko for hyperkalemi.','Trengs kaliumtilskuddet?'],
+[3,M('opi','opiw'),M('benzo','z','gaba','ah1','aph'),'Opioid + sedativt legemiddel','Forsterket CNS-demping','Sedasjon, respirasjonsdepresjon, forvirring og fall.','Kan ett av legemidlene trappes ned?'],
+[2,M('benzo'),M('z'),'Benzodiazepin + z-hypnotikum','Samme virkningsmekanisme','Forsterket sedasjon og fallrisiko.','Trengs begge?'],
+[2,M('ap','aph','gaba','ah1'),M('benzo','z'),'CNS-dempende kombinasjon','Forsterket sedasjon','Døsighet, forvirring og fall.','Kan ett av legemidlene trappes ned?'],
+[3,M('/tramadol'),M('ssri','snri','mirt','tca'),'Tramadol + serotonergt antidepressivum','Begge øker serotonin; tramadol senker krampeterskelen','Serotonergt syndrom og kramper.','Bør tramadol byttes?'],
+[2,M('ssri','snri'),M('tca','mirt'),'To serotonerge antidepressiva','Forsterket serotonerg effekt','Serotonergt syndrom, hyponatremi, fall.','Er kombinasjonen bevisst og nødvendig?'],
+[3,M('dig'),M('amio','ccbnd'),'Digoksin + amiodaron/verapamil/diltiazem','Hemmer utskillelsen av digoksin','Høyere digoksinkonsentrasjon, lav puls og forgiftning.','Bør digoksinkonsentrasjon måles og dosen reduseres?'],
+[2,M('dig'),M('loop','tiaz'),'Digoksin + diuretikum','Diuretika kan gi lav kalium','Lav kalium øker risikoen for digoksinforgiftning.','Er kalium kontrollert nylig?'],
+[3,M('bb'),M('ccbnd'),'Betablokker + verapamil/diltiazem','Begge senker puls og ledning i hjertet','Alvorlig bradykardi og AV-blokk.','Er kombinasjonen nødvendig?'],
+[2,M('bb'),M('dig','amio'),'Betablokker + digoksin/amiodaron','Begge senker pulsen','Bradykardi og svimmelhet.','Er pulsen kontrollert?'],
+[2,M('che'),M('bb','ccbnd','dig','amio'),'Kolinesterasehemmer + pulssenkende','Begge senker pulsen','Lav puls, synkope og fall.'+(L('puls')!=null?` Puls ${L('puls')}.`:''),'Er pulsen kontrollert? Synkope/fall?'],
+[2,M('che'),M(m=>m.acb>=2),'Kolinesterasehemmer + antikolinergt legemiddel','Motsatt virkning','Demensmidlet virker dårligere, og antikolinerge bivirkninger øker.','Bør det antikolinerge legemidlet seponeres?'],
+[2,M('/simvastatin'),M('amio','ccbnd'),'Simvastatin + amiodaron/verapamil/diltiazem','Hemmer nedbrytning av simvastatin (CYP3A4)','Økt risiko for muskelskade. Maks 20 mg simvastatin, eller bytt statin.','Bør statin byttes eller dosen reduseres?'],
+[3,M('ldopa','dopag'),M('mcp',m=>m.gk==='ap'&&!/kvetiapin/i.test(mn(m))),'Parkinsonmiddel + dopaminantagonist','Motsatt virkning på dopamin','Forverret parkinsonisme.','Kan dopaminantagonisten byttes?'],
+[3,M('mtx'),M('tmp','nsaid'),'Metotreksat + trimetoprim/NSAID','Redusert utskillelse / additiv folathemming','Benmargssvikt og forgiftning.','Bør annet antibiotikum/smertestillende velges?'],
+[3,M('lith'),M('nsaid','acei','arb','loop','tiaz'),'Litium + NSAID/ACE/ARB/diuretikum','Redusert utskillelse av litium','Litiumforgiftning.','Bør litiumkonsentrasjon måles?'],
+[2,M('/klopidogrel'),M('/^omeprazol','/^esomeprazol'),'Klopidogrel + omeprazol/esomeprazol','Hemmer aktivering av klopidogrel (CYP2C19)','Svekket platehemming. Pantoprazol foretrekkes.','Bør PPI byttes til pantoprazol?'],
+[3,M('warf'),M('amio','tmp','nsaid','/paracetamol'),'Warfarin + interagerende legemiddel','Påvirker nedbrytning av warfarin eller blødningsrisiko','Endret INR og blødningsrisiko (paracetamol: ved faste doser >2 g/døgn).','Trengs tettere INR-kontroll?'],
+[2,M('sglt2'),M('loop'),'SGLT2-hemmer + slyngediuretikum','Begge gir væsketap','Dehydrering, lavt BT og nyrepåvirkning.','Bør diuretikadosen vurderes?'],
+[2,M('alfa','alfau','nitr'),M('acei','arb','arni','ccb','ccbnd','bb','loop','tiaz','mra'),'Alfablokker/nitrat + blodtrykkssenkende','Forsterket blodtrykksfall','Ortostatisk hypotensjon, svimmelhet og fall.','Bør BT måles liggende/stående?'],
+[1,M('su','ins'),M('bb'),'Betablokker + insulin/sulfonylurea','Betablokker kan skjule symptomer på føling','Føling kan oppdages sent.','Er blodsukkerkontrollene tilpasset?'],
+[1,M('levo'),M('cad','iron','ppi'),'Levotyroksin + kalsium/jern/PPI','Redusert opptak av levotyroksin','Gi levotyroksin fastende, minst 4 timer fra kalsium/jern.',''],
+[1,M('bisf'),M('cad','iron'),'Bisfosfonat + kalsium/jern','Redusert opptak av bisfosfonat','Ta bisfosfonat fastende, minst 30 min før mat og andre tabletter.',''],
+[1,M('ldopa'),M('iron'),'Levodopa + jern','Redusert opptak av levodopa','Gi med minst 2 timers mellomrom.','']];
+RULES.forEach(([lvl,A,B,t,mek,kons,q])=>{const pairs=[];meds.forEach(x=>{if(!A(x))return;meds.forEach(y=>{if(x!==y&&B(y)&&!pairs.some(p=>(p[0]===x&&p[1]===y)||(p[0]===y&&p[1]===x)))pairs.push([x,y])})});
+if(!pairs.length)return;pairs.forEach(([x,y])=>IX.push({lvl,t,a:mn(x),b:mn(y),mek,kons,q}));
+const ns=[...new Set(pairs.flat().map(mn))];add(lvl,'Interaksjon',`${t}: ${ns.join(', ')}`,`${mek}. ${kons}`,q,['int'],'ix:'+t)});
+if(raas.length&&has('loop','tiaz').length&&has('nsaid').length){const ns=nm(raas.concat(has('loop','tiaz'),has('nsaid')));IX.push({lvl:3,t:'«Triple whammy»',a:ns,b:'',mek:'ACE/ARB + diuretikum + NSAID reduserer nyregjennomblødningen',kons:'Høy risiko for akutt nyresvikt.',q:'Bør NSAID seponeres?'});add(3,'Interaksjon','«Triple whammy»: '+ns,'Høy risiko for akutt nyresvikt.','Bør NSAID seponeres?',['int'],'ix:tw')}
+const qt=meds.filter(m=>m.d&&(/citalopram|escitalopram|haloperidol|amiodaron|levomepromazin|kvetiapin|olanzapin|metoklopramid/i.test(m.d.n)));
+if(qt.length>=2){IX.push({lvl:2,t:'Flere QT-forlengende',a:nm(qt),b:'',mek:'Forsterket QT-forlengelse',kons:'Risiko for farlige arytmier, særlig ved lav K/Mg.',q:'Bør EKG tas (QTc)?'});add(2,'Interaksjon',`Flere QT-forlengende: ${nm(qt)}`,'Økt risiko for farlige arytmier, særlig ved lav K/Mg.','Bør EKG tas (QTc)?',['int'],'ix:qt')}
+const ind=has('cbz');if(ind.length&&meds.length>3){IX.push({lvl:1,t:'Enzyminduktor',a:nm(ind),b:'flere legemidler',mek:'Øker nedbrytningen av andre legemidler (CYP3A4 m.fl.)',kons:'Lavere konsentrasjon og svekket effekt av andre legemidler.',q:''});add(1,'Interaksjon','Enzyminduktor: '+nm(ind),'Karbamazepin/fenytoin senker konsentrasjonen av mange legemidler.','',['int'],'ix:ind')}
+IX.sort((a,b)=>b.lvl-a.lvl)}
+
+// blodprøver og vitale
+const na=L('na'),k=L('k'),hb=L('hb'),inr=L('inr'),tsh=L('tsh'),ca=L('ca'),dg=L('digk'),bts=L('bts'),pu=L('puls'),alb=L('alb'),b12=L('b12v'),vd=L('vitdv'),a1c=L('hba1c'),alat=L('alat');
+if(na!=null&&na<135){const c=meds.filter(m=>['ssri','snri','tca','tiaz','cbz','aed','ppi','loop','mirt','ap','aph','nsaid'].includes(m.gk)||(m.d&&/tramadol/i.test(m.d.n)));add(na<130?3:2,'Blodprøver',`Natrium ${na}`,`Hyponatremi gir forvirring, fall og ustøhet.${c.length?' Mulige årsaker blant legemidlene: '+nm(c)+'.':''}`,'Kan hyponatremien være legemiddelutløst? Når skal Na kontrolleres?',['lmh'])}
+if(k!=null&&k>5){const c=meds.filter(m=>['acei','arb','arni','mra','kcl','tmp','nsaid'].includes(m.gk));add(k>5.5?3:2,'Blodprøver',`Kalium ${k}`,`Hyperkalemi.${c.length?' Kaliumøkende legemidler: '+nm(c)+'.':''}`,'Bør kaliumøkende legemidler endres?',['lmh'])}
+if(k!=null&&k<3.5){add(2,'Blodprøver',`Kalium ${k}`,`Hypokalemi${has('loop','tiaz').length?', trolig pga. diuretika':''}${has('dig').length?'. Øker risiko for digoksinforgiftning':''}.`,'Trengs kaliumtilskudd eller endring av diuretika?',['lmh'])}
+if(hb!=null&&hb<(S.kjonn==='M'?13:12)){const c=blod.concat(plt,has('nsaid','ssri','snri'));add(hb<10?3:2,'Blodprøver',`Hb ${hb}`,`Anemi.${c.length?' Pasienten bruker blødningsøkende legemidler: '+nm(c)+'.':''}`,'Bør anemi utredes (jern, B12, folat, blødning)? Er blødningsrisikoen akseptabel?',['lmh'])}
+if(inr!=null&&has('warf').length&&inr>3)add(3,'Blodprøver',`INR ${inr}`,'For høy INR gir blødningsrisiko.','Hvordan skal warfarin justeres?',['lmh']);
+if(tsh!=null&&has('levo').length){if(tsh<0.3)add(2,'Blodprøver',`TSH ${tsh}`,'Mulig overbehandling med levotyroksin (risiko for atrieflimmer og beintap).','Bør levotyroksindosen reduseres?',['lmh']);else if(tsh>5)add(1,'Blodprøver',`TSH ${tsh}`,'Mulig underbehandling.','Bør dosen økes? Tas tabletten riktig?',['lmh'])}
+if(ca!=null&&ca>2.6)add(2,'Blodprøver',`Kalsium ${ca}`,`Hyperkalsemi.${has('cad','vitd','tiaz').length?' Vurder kalsium/vitamin D og tiazid.':''}`,'Bør kalsium/vitamin D stoppes?',['lmh']);
+if(dg!=null&&has('dig').length&&dg>1.2)add(dg>2?3:2,'Blodprøver',`Digoksin ${dg} nmol/L`,'Over anbefalt nivå for eldre (ca. 0,6–1,2 nmol/L).','Bør digoksindosen reduseres?',['lmh']);
+if(a1c!=null&&a1c>75&&has('met','su','ins','dpp4','glp1','sglt2').length)add(1,'Blodprøver',`HbA1c ${a1c}`,'Høy verdi. Hos skrøpelige eldre er målet å unngå symptomer og føling.','Er blodsukkerbehandlingen tilpasset?',['hb']);
+if(alat!=null&&alat>105)add(2,'Blodprøver',`ALAT ${alat}`,`Forhøyet leverprøve.${has('statin','mtx','amio','para').length?' Vurder '+nm(has('statin','mtx','amio','para'))+'.':''}`,'Trengs utredning eller dosejustering?',['lmh']);
+if(alb!=null&&alb<35)add(1,'Blodprøver',`Albumin ${alb}`,'Kan tyde på underernæring. Paracetamol maks 3 g/døgn ved lav vekt/underernæring.','Er ernæringsstatus vurdert (MNA)?',['mb']);
+if(b12!=null&&b12<150)add(2,'Blodprøver',`B12 ${b12}`,`Lav B12${has('met','ppi').length?' – metformin og PPI kan bidra':''}.`,'Skal B12 startes?',['lmh']);
+if(vd!=null&&vd<50&&!has('cad','vitd').length)add(1,'Blodprøver',`Vitamin D ${vd}`,'Lav vitamin D.','Skal vitamin D startes?',['mb']);
+if(C.w&&C.w<50&&has('para').length)add(1,'Dosering','Paracetamol ved lav vekt','Ved vekt under 50 kg: maks 3 g/døgn.','Er paracetamoldosen tilpasset vekten?',['fk']);
+const bpM=has('acei','arb','arni','ccb','ccbnd','bb','loop','tiaz','mra','alfa','alfau','nitr');
+if(bts!=null&&bts<110&&bpM.length)add(frail||bts<100?3:2,'Vitale målinger',`Systolisk BT ${bts}`,`Lavt BT med ${bpM.length} BT-senkende legemidler (${nm(bpM)}). Øker fallrisiko.`,'Kan blodtrykksbehandlingen trappes ned?',['lmh','mb']);
+const brM=has('bb','ccbnd','dig','che','amio');
+if(pu!=null&&pu<55&&brM.length)add(pu<50?3:2,'Vitale målinger',`Puls ${pu}`,`Lav puls med ${nm(brM)}.`,'Bør pulssenkende legemidler reduseres? EKG?',['lmh']);
+
+// symptomer -> mulige legemiddelårsaker
+const SM={fall:['Fall',m=>m.g&&m.g.fall],svim:['Svimmelhet',m=>m.g&&m.g.fall],orto:['Ortostatisk BT-fall',m=>['acei','arb','arni','ccb','ccbnd','bb','loop','tiaz','alfa','alfau','nitr','ldopa','dopag','ap','aph','tca','mirt'].includes(m.gk)],
+forv:['Forvirring/delir',m=>m.acb>=1||(m.g&&(m.g.cns||['dig','pred'].includes(m.gk)))],kogn:['Kognitiv svikt',m=>m.acb>=1||['benzo','z','opi','opiw','ap','aph','ah1','gaba'].includes(m.gk)],
+tretthet:['Søvnighet/tretthet',m=>['benzo','z','opi','opiw','ah1','aph','gaba','mirt','ap','tca','bb','aed','cbz'].includes(m.gk)],uro:['Uro/agitasjon',m=>m.acb>=2||['pred','ldopa','dopag','lt','aed','benzo'].includes(m.gk)],
+munn:['Munntørrhet',m=>m.acb>=1||['opi','opiw','lama'].includes(m.gk)],urinret:['Urinretensjon',m=>m.acb>=2||['opi','opiw','lama'].includes(m.gk)],inkont:['Inkontinens',m=>['loop','tiaz','che','alfa','benzo','z','ap','sglt2'].includes(m.gk)],
+kvalme:['Kvalme',m=>['dig','met','ssri','snri','che','opi','opiw','iron','glp1','ldopa','bisf','kolk','lith','nsaid','statin'].includes(m.gk)],matlyst:['Nedsatt matlyst/vekttap',m=>['dig','met','ssri','snri','che','opi','opiw','glp1','kolk','iron','nsaid','bisf','statin'].includes(m.gk)],
+diare:['Diaré',m=>['met','che','laxo','laxs','ppi','kolk','mirab'].includes(m.gk)],blod:['Blødning/blåmerker',m=>['asa','plt','warf','doak','lmwh','nsaid','ssri','snri'].includes(m.gk)],
+odem:['Ødem',m=>['ccb','nsaid','pred','gaba','dopag','mirt'].includes(m.gk)],hoste:['Tørrhoste',m=>m.gk==='acei'],brady:['Lav puls',m=>['bb','ccbnd','dig','che','amio'].includes(m.gk)||(m.d&&/timolol/i.test(m.d.n))],
+hypogl:['Føling',m=>['su','ins'].includes(m.gk)],sovn:['Dårlig søvn',m=>['ssri','snri','pred','che','ldopa','dopag','loop','lt'].includes(m.gk)]};
+S.sym.forEach(s=>{if(s==='obst'||!SM[s])return;const [t,fn]=SM[s];const c=meds.filter(fn);if(c.length)add(2,'Bivirkning?',t,`Mulige legemiddelårsaker: ${nm(c)}.`,`Kan ${t.toLowerCase()} skyldes ${nm(c)}?`,['biv'],'sym:'+s)});
+if(sym('svelg'))add(2,'Legemiddelform','Svelgvansker','Sjekk om tabletter kan knuses/deles (ikke depot- og enterotabletter), og om flytende form, plaster eller færre tabletter er mulig.','Kan legemiddelformer forenkles?',['fk']);
+if(sym('smerte'))add(2,'Ubehandlet?','Dårlig smertelindret','Paracetamol fast 1 g inntil x 4 bør forsøkes først. Vurder smertekartlegging (MOBID-2 ved demens).','Er smertebehandlingen god nok?',['lmh','mb']);
+if(sym('hypogl')&&!has('su','ins').length)add(2,'Observasjon','Føling uten insulin/SU','Vurder andre årsaker (underernæring, nyresvikt).','',['mb']);
+
+// generelle spørsmål fra sjekklisten
+const gen=[['Behandlingsmål','Er behandlingsmålene avklart med pasient/pårørende (livsforlengende vs. lindrende)?'],['Effekt','Har pasienten nytte av hvert legemiddel og kombinasjonen?'],['Tidsbegrenset','Er det legemidler som skulle vært tidsbegrenset – trengs sluttdato?'],['Pasientvennlig','Kan legemiddelformer og tidspunkter forenkles? Multidose?'],['Vaksiner','Er vaksinestatus sjekket (influensa, pneumokokk, covid-19)?'],['Oppfølging','Hvilke prøver/observasjoner trengs etter endringene, og når?']];
+gen.forEach(([t,q])=>add(0,'Generelt',t,'',q,['dmp'],'gen:'+t));
+
+// fjern duplikater (samme id)
+const seen={};return{C,meds,acb,IX,F:F.filter(f=>seen[f.id]?false:(seen[f.id]=1)).sort((a,b)=>b.lvl-a.lvl)};
+}
+
+/* ---------- visning ---------- */
+const srcLinks=a=>a.map(k=>SRC[k]?`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`:'').filter(Boolean).join(' · ');
+const LV=['','t1','t2','t3'],LN=['Generelt','Info','Bør vurderes','Rødt flagg'];
+
+function renderForm(){
+document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el.dataset.k]??''});
+$('labs').innerHTML=LABS.map(([k,t,u])=>`<div><label for="lab-${k}">${t}${u?' <span style="font-weight:400">('+u+')</span>':''}</label><input id="lab-${k}" data-lab="${k}" ${k==='labdato'?'type="date"':'inputmode="decimal"'} value="${esc(S.lab[k]??'')}"></div>`).join('');
+$('dx').innerHTML=DX.map(([k,t])=>`<label class="chip${S.dx.includes(k)?' on':''}"><input type="checkbox" data-dx="${k}"${S.dx.includes(k)?' checked':''}>${t}</label>`).join('');
+$('sym').innerHTML=SYM.map(([k,t])=>`<label class="chip${S.sym.includes(k)?' on':''}"><input type="checkbox" data-sym="${k}"${S.sym.includes(k)?' checked':''}>${t}</label>`).join('');
+$('mfs').innerHTML=MFS.map(([k,t,o])=>`<div><label for="mfs-${k}">${t}</label><select id="mfs-${k}" data-mfs="${k}">${o.map(([v,l])=>`<option value="${v}"${mfsVal(k)===v?' selected':''}>${l} (${v})</option>`).join('')}</select></div>`).join('');
+$('prep').innerHTML=PREP.map((t,i)=>`<label><input type="checkbox" data-prep="${i}"${S.prep[i]?' checked':''}>${t}</label>`).join('');
+renderMeds();renderCases();
+}
+function renderCases(){$('case').innerHTML=DB.cases.map(c=>`<option value="${esc(c.id)}"${c.id===S.id?' selected':''}>${esc(c.code||'Uten kode')}</option>`).join('')}
+function renderMeds(){
+$('meds').innerHTML=S.meds.length?S.meds.map(m=>{const d=m.key?D.find(x=>x.n===m.key):null,g=d&&G[d.g];
+return `<div class="med" data-id="${m.id}"><div class="top"><strong>${esc(d?d.n:m.name)}</strong>${d&&m.name.toLowerCase()!==d.n.toLowerCase()?`<span class="g">(${esc(m.name)})</span>`:''}<span class="g">${d?esc(g.t)+' · '+d.a:'Ikke i regelsettet'}</span><button class="sm" data-del="${m.id}" style="margin-left:auto" aria-label="Fjern">Fjern</button></div>
+<div class="row"><div><label>Dose og tidspunkt</label><input data-mf="dose" value="${esc(m.dose)}" placeholder="f.eks. 5 mg x 2"></div><div><label>Indikasjon (fritekst)</label><input data-mf="ind" value="${esc(m.ind)}"></div><label class="chip${m.behov?' on':''}" style="margin-bottom:4px"><input type="checkbox" data-mf="behov"${m.behov?' checked':''}>Ved behov</label></div></div>`}).join(''):'<p class="note">Ingen legemidler lagt inn.</p>';
+}
+function renderRes(){
+const R=analyze(),C=R.C,F=R.F.filter(f=>f.lvl>0);
+const c3=F.filter(f=>f.lvl===3).length,c2=F.filter(f=>f.lvl===2).length;
+{const b=(num(S.vekt)&&num(S.hoyde))?num(S.vekt)/Math.pow(num(S.hoyde)/100,2):null;C.bmi=b}
+$('calc').innerHTML=[C.bmi?`<span class="pill">BMI <b>${C.bmi.toFixed(1).replace('.',',')}</b></span>`:'',C.crcl!=null?`<span class="pill">CrCl <b>${C.crcl}</b> mL/min</span>`:'',C.egfr!=null?`<span class="pill">eGFR <b>${C.egfr}</b></span>`:'',`<span class="pill">ACB-skår <b>${R.acb}</b></span>`,`<span class="pill">Faste <b>${S.meds.filter(m=>!m.behov).length}</b> · behov <b>${S.meds.filter(m=>m.behov).length}</b></span>`].join('');
+$('pf').innerHTML=`<div class="sum"><div class="r"><b>${c3}</b>Røde flagg</div><div class="a"><b>${c2}</b>Bør vurderes</div><div><b>${R.acb}</b>ACB-skår</div><div><b>${C.nyre??'–'}</b>${C.src||'Nyre'}</div></div>`+
+(F.length?F.map(f=>`<div class="f l${f.lvl}"><span class="tag ${LV[f.lvl]}">${LN[f.lvl]}</span> <span class="note">${esc(f.cat)}</span><b>${esc(f.t)}</b>${f.d?`<p>${esc(f.d)}</p>`:''}${f.src.length?`<div class="src">${srcLinks(f.src)}</div>`:''}</div>`).join(''):'<p class="note">Ingen funn ennå. Legg inn legemidler og diagnoser.</p>')+
+`<div class="ai hide" id="aibox"><b>Ekstra gjennomgang med Claude</b><p class="note" style="margin:4px 0 8px">Sender bare anonyme data (alder, kjønn, vekt, prøver, diagnoser, legemidler, observasjoner) – aldri kode eller fritekst-CAVE. Svaret kan inneholde feil og må kontrolleres.</p><button class="pri" id="aigo">Be Claude se etter mer</button><div id="aiout" style="margin-top:8px"></div></div>`;
+const V=R.F.filter(f=>f.q);
+$('pv').innerHTML=`<p class="note">Kryss av for det du vil ta opp. Røde flagg står først. Kopier listen og lim inn i journal eller notat.</p><ol class="vis">${V.map(f=>`<li><label><input type="checkbox" data-vis="${esc(f.id)}"${S.excl[f.id]?'':' checked'}><span>${f.lvl===3?'<span class="tag t3">Rødt</span> ':f.lvl===2?'<span class="tag t2">Vurder</span> ':''}${esc(f.q)}${f.lvl>0?` <span class="note">(${esc(f.t)})</span>`:''}</span></label></li>`).join('')}</ol>
+<label for="notes">Egne notater til visitten</label><textarea id="notes">${esc(S.notes)}</textarea>
+<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="pri" id="copy">Kopier som tekst</button><span id="copied" class="note" aria-live="polite"></span></div>`;
+$('pm').innerHTML=ixHtml(R)+'<h3 style="font-size:20px;margin-top:22px">Legemidlene enkeltvis</h3>'+(R.meds.length?R.meds.map(m=>{const n=m.d?m.d.n:m.name;const own=R.F.filter(f=>f.lvl>0&&f.cat!=='Interaksjon'&&(f.t.includes(n)||f.d.includes(n)));const myIx=R.IX.filter(x=>x.a.includes(n)||x.b.includes(n));
+const indOk=m.d?(m.g.ind.some(k=>S.dx.includes(k))||m.ind.trim()):null;
+return `<div class="med"><div class="top"><strong>${esc(n)}</strong><span class="g">${m.d?esc(m.g.t)+' · '+m.d.a:''}</span>${m.behov?'<span class="tag t1">Behov</span>':''}${own.some(f=>f.lvl===3)?'<span class="tag t3">Rødt flagg</span>':own.length?'<span class="tag t2">Vurder</span>':''}</div>
+${m.d?`<p style="margin:6px 0 2px"><b>Indikasjon:</b> ${m.g.ind.map(k=>S.dx.includes(k)?`<b style="color:var(--ok)">${DXN[k]} ✓</b>`:DXN[k]).join(', ')||'–'}${m.ind?' · Notert: '+esc(m.ind):''} ${indOk?'<span class="tag t0">Indikasjon funnet</span>':'<span class="tag t2">Ikke registrert</span>'}</p>
+<p style="margin:2px 0"><b>Viktige bivirkninger hos eldre:</b> ${esc(m.g.bv)}</p>
+<p class="note" style="margin:2px 0">${[m.acb?'Antikolinerg (ACB '+m.acb+')':'',m.g.fall?'Fallrisiko':'',m.g.cns?'CNS-aktiv':'',m.g.tab?'I DMP-sjekklistens tabell '+m.g.tab:''].filter(Boolean).join(' · ')}</p>`:''}
+${m.ai?aiHtml(m.ai):''}
+${myIx.length?`<p style="margin:6px 0 2px"><b>Interaksjoner:</b></p><ul style="margin:2px 0">${myIx.map(x=>`<li><span class="tag ${LV[x.lvl]}">${IXN[x.lvl]}</span> ${esc(x.t)}${x.b?' – med '+esc(x.a.includes(n)?x.b:x.a):''}</li>`).join('')}</ul>`:''}
+${own.length?`<p style="margin:6px 0 2px"><b>Andre funn:</b></p><ul style="margin:2px 0">${own.map(f=>`<li>${esc(f.t)}</li>`).join('')}</ul>`:''}
+<p class="src" style="margin:4px 0"><a href="${fkUrl(n)}" target="_blank" rel="noopener">Søk i Felleskatalogen</a> · <a href="https://www.legemiddelhandboka.no/" target="_blank" rel="noopener">Legemiddelhåndboka</a> · <a href="https://www.bivirkningssok.no/" target="_blank" rel="noopener">Bivirkningssøk</a>${AI?` · <button class="sm" data-ailook="${esc(m.id)}">Slå opp med Claude</button>`:''}</p></div>`}).join(''):'<p class="note">Ingen legemidler lagt inn.</p>');
+if(AI)$('aibox')?.classList.remove('hide');
+MFS.forEach(([k])=>{const el=$('mfs-'+k);if(el&&!(S.mfs&&S.mfs[k]!=null))el.value=mfsGuess(k)});
+const ms=mfsScore();$('mfsres').innerHTML=`<span class="pill">Morse-skår <b>${ms}</b> · ${mfsLvl(ms)} risiko</span>`;
+$('jtext').value=journal(R);
+}
+const LRP=c=>({'Indikasjon':'1 Legemiddelvalg','Dobbeltforskrivning':'1 Legemiddelvalg','Mangler behandling':'1 Legemiddelvalg','START':'1 Legemiddelvalg','Ubehandlet?':'1 Legemiddelvalg','Risikolegemiddel':'1 Legemiddelvalg','Bør unngås >65 år':'1 Legemiddelvalg','Bør unngås':'1 Legemiddelvalg','Legemiddel og sykdom':'1 Legemiddelvalg','STOPP':'1 Legemiddelvalg','STOPPFrail':'1 Legemiddelvalg','Skrøpelig':'1 Legemiddelvalg','Polyfarmasi':'1 Legemiddelvalg','Forskrivningskaskade?':'1 Legemiddelvalg','Antikolinerg belastning':'1 Legemiddelvalg','Fallrisiko':'1 Legemiddelvalg','Nyrefunksjon':'2 Dosering','Dosering':'2 Dosering','Legemiddelform':'2 Dosering','Bivirkning?':'3 Bivirkninger','Blodprøver':'3 Bivirkninger','Vitale målinger':'3 Bivirkninger','Interaksjon':'4 Interaksjoner','Avvikende bruk':'5 Avvikende legemiddelbruk','Mangler monitorering':'6 Annet (monitorering)'}[c]||'6 Annet');
+function journal(R){const C=R.C,F=R.F,ms=mfsScore();const sx=S.sym.map(k=>(SYM.find(s=>s[0]===k)||[])[1]).filter(Boolean);
+const prepDone=PREP.filter((t,i)=>S.prep[i]),prepMiss=PREP.filter((t,i)=>!S.prep[i]);
+const fast=S.meds.filter(m=>!m.behov).length,beh=S.meds.filter(m=>m.behov).length;
+const labs=LABS.filter(([k])=>k!=='labdato'&&S.lab[k]).map(([k,t,u])=>`${t} ${S.lab[k]}${u&&!/^BT|Puls/.test(t)?' '+u:''}`);
+const r3=F.filter(f=>f.lvl===3&&f.cat!=='Interaksjon'),r2=F.filter(f=>f.lvl===2&&f.cat!=='Interaksjon'),rr=r3.concat(r2);
+const vis=F.filter(f=>f.q&&f.lvl>0&&!S.excl[f.id]);
+const L=[];
+L.push('Forberedelse til legemiddelgjennomgang'+(S.lab.labdato?` (blodprøver ${S.lab.labdato})`:''));
+L.push('');
+L.push(`Bakgrunn: ${S.alder?S.alder+' år':'Alder ikke oppgitt'}${S.kjonn?', '+(S.kjonn==='K'?'kvinne':'mann'):''}${S.vekt?', '+S.vekt+' kg':''}${S.cfs?', CFS '+S.cfs:''}${S.bo?', '+S.bo.toLowerCase():''}. Diagnoser: ${S.dx.map(k=>DXN[k]).concat(S.dxFree?[S.dxFree]:[]).join(', ')||'ikke registrert'}.${S.cave?' CAVE: '+S.cave+'.':''}${[S.hoyde&&S.vekt?'BMI '+(num(S.vekt)/Math.pow(num(S.hoyde)/100,2)).toFixed(1).replace('.',','):'',S.kogf?'kognitiv funksjon: '+S.kogf.toLowerCase():'',S.adl?'ADL: '+S.adl.toLowerCase():'',S.adm?'legemidler: '+S.adm.toLowerCase():'',S.alk?'alkohol: '+S.alk.toLowerCase():'',S.roy?'røyk: '+S.roy.toLowerCase():''].filter(Boolean).map((x,i)=>i?x:' '+x[0].toUpperCase()+x.slice(1)).join(', ')}${S.kogf||S.adl||S.adm||S.alk||S.roy||S.hoyde?'.':''}`);
+L.push('');
+L.push(`Legemiddelsamstemming: ${fast} faste og ${beh} behovslegemidler registrert.${prepDone.length?' Utført: '+prepDone.join('; ').toLowerCase()+'.':''}${prepMiss.length&&prepDone.length?' Gjenstår: '+prepMiss.join('; ').toLowerCase()+'.':''}${!prepDone.length?' Sjekkpunktene for samstemming er ikke krysset av.':''}`);
+L.push('');
+if(labs.length||C.nyre!=null)L.push(`Prøvesvar og målinger: ${labs.join(', ')}${C.nyre!=null?`. Beregnet ${C.src} ${C.nyre} mL/min`:''}.`);
+L.push(`Observasjoner: ${sx.length?sx.join(', ').toLowerCase():'ingen spesielle registrert'}${S.symFree?'. '+S.symFree:''}.`);
+L.push(`Fallrisiko: Morse Fall Scale ${ms} (${mfsLvl(ms).toLowerCase()} risiko).`);
+L.push(`Antikolinerg belastning: ACB-skår ${R.acb}.`);
+{const ai=S.aiIx&&S.aiIx.sig===medSig()?(S.aiIx.par||[]).filter(x=>x&&x.a):[];
+L.push('');if(R.IX.length||ai.length){L.push(`Interaksjonsanalyse: ${R.IX.filter(x=>x.lvl===3).length} alvorlige, ${R.IX.filter(x=>x.lvl===2).length} moderate og ${R.IX.filter(x=>x.lvl===1).length} mindre interaksjoner funnet:`);R.IX.forEach(x=>L.push(`- ${IXN[x.lvl]}: ${x.a}${x.b?' + '+x.b:''} – ${x.kons}`));ai.forEach(x=>L.push(`- ${x.grad||''} (tilleggssjekk): ${x.a} + ${x.b} – ${x.effekt||''}`))}else L.push('Interaksjonsanalyse: Ingen interaksjoner funnet i verktøyets regelsett.');
+L.push('Full interaksjonsanalyse bør kjøres i interaksjoner.no/EPJ.')}
+L.push('');
+if(rr.length){L.push('Vurdering – legemiddelrelaterte problemer (LRP) etter klassifikasjon:');[...new Set(rr.map(f=>LRP(f.cat)))].sort().forEach(k=>{L.push(k.replace(/^\d /,'')+':');rr.filter(f=>LRP(f.cat)===k).forEach(f=>L.push('- '+f.t+(f.lvl===3?' (rødt flagg)':'')))})}
+else L.push('Vurdering: Ingen særskilte risikoforhold funnet i verktøyets regelsett.');
+L.push('');
+if(vis.length){L.push('Tiltak: Tas opp med lege på legevisitt/legemiddelgjennomgang:');vis.forEach(f=>L.push('- '+f.q));}
+if(S.notes){L.push('');L.push('Merknad: '+S.notes)}
+L.push('');L.push('Oppfølging: Effekt av eventuelle endringer observeres og dokumenteres. Oppdatert legemiddelliste kontrolleres etter visitt.');
+return L.join('\n')}
+$('jcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('jtext').value);$('jcopied').textContent='Kopiert.'}catch(e){$('jcopied').textContent='Kopiering ble stoppet av nettleseren. Marker teksten manuelt.'}});
+const IXN=['','Mindre','Moderat','Alvorlig'];
+const medSig=()=>S.meds.map(m=>m.key||m.name).sort().join('|');
+function ixHtml(R){const X=R.IX,n3=X.filter(x=>x.lvl===3).length,n2=X.filter(x=>x.lvl===2).length,n1=X.filter(x=>x.lvl===1).length;
+const ai=S.aiIx&&S.aiIx.sig===medSig()?S.aiIx:null;
+return `<h2>Interaksjonsanalyse</h2>
+<div class="sum" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="r"><b>${n3}</b>Alvorlige</div><div class="a"><b>${n2}</b>Moderate</div><div><b>${n1}</b>Mindre</div></div>
+${X.length?`<table class="stack ixt"><thead><tr><th>Grad</th><th>Legemidler</th><th>Hva skjer</th><th>Tiltak / spørsmål</th></tr></thead><tbody>${X.map(x=>`<tr><td><span class="tag ${LV[x.lvl]}">${IXN[x.lvl]}</span></td><td><b>${esc(x.a)}${x.b?' + '+esc(x.b):''}</b><br><span class="note">${esc(x.t)}</span></td><td>${esc(x.mek)}. ${esc(x.kons)}</td><td>${esc(x.q||'Følg med.')}</td></tr>`).join('')}</tbody></table>`:'<p class="note">Ingen interaksjoner funnet i regelsettet.</p>'}
+<p class="note">Regelsettet dekker de vanligste og alvorligste interaksjonene hos eldre, ikke alle. Kjør alltid full analyse i <a href="https://www.interaksjoner.no/" target="_blank" rel="noopener">interaksjoner.no</a> eller i EPJ/Reseptformidleren før visitt.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="sm" id="ixcopy">Kopier virkestoffliste</button>${AI?'<button class="sm pri" id="ixai">Full interaksjonssjekk med Claude</button>':''}<span id="ixmsg" class="note" aria-live="polite"></span></div>
+<div id="ixaiout">${ai?aiIxHtml(ai):''}</div>`}
+function aiIxHtml(ai){const r=(ai.par||[]).filter(x=>x&&x.a);return `<div class="ai"><b>Tilleggsfunn fra Claude</b> <span class="note">(kontroller i interaksjoner.no)</span>${r.length?`<table class="stack ixt"><thead><tr><th>Grad</th><th>Legemidler</th><th>Hva skjer</th><th>Tiltak</th></tr></thead><tbody>${r.map(x=>{const l=/alvor/i.test(x.grad)?3:/moder/i.test(x.grad)?2:1;return `<tr><td><span class="tag ${LV[l]}">${esc(x.grad||'')}</span></td><td><b>${esc(x.a)} + ${esc(x.b)}</b></td><td>${esc(x.effekt||'')}</td><td>${esc(x.tiltak||'')}</td></tr>`}).join('')}</tbody></table>`:'<p>Ingen ytterligere interaksjoner funnet.</p>'}${(ai.kilder||[]).filter(k=>/^https:\/\//.test(k.url||'')).map(k=>`<a class="src" href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.title||k.url)}</a>`).join(' · ')}</div>`}
+function aiHtml(a){const L=x=>Array.isArray(x)?x.map(esc).join(', '):esc(x||'');
+return `<div class="ai"><b>Fra Claude (kontroller):</b> ${esc(a.gruppe||'')}<br><b>Indikasjoner:</b> ${L(a.indikasjoner)}<br><b>Bivirkninger:</b> ${L(a.bivirkninger)}<br><b>Eldre:</b> ${esc(a.eldre||'')}<br><b>Nyre:</b> ${esc(a.nyre||'')}${a.acb!=null?'<br><b>ACB:</b> '+esc(a.acb):''}${(a.kilder||[]).filter(k=>/^https:\/\//.test(k.url||'')).map(k=>`<br><a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.title||k.url)}</a>`).join('')}</div>`}
+
+function all(){renderRes();save()}
+
+/* ---------- hendelser ---------- */
+$('form').addEventListener('input',e=>{const t=e.target;
+if(t.dataset.k){S[t.dataset.k]=t.value;if(t.dataset.k==='code')renderCases()}
+else if(t.dataset.lab)S.lab[t.dataset.lab]=t.value;
+else if(t.dataset.mf&&t.dataset.mf!=='behov'){const m=S.meds.find(x=>x.id===t.closest('.med').dataset.id);m[t.dataset.mf]=t.value}
+else return;all()});
+$('form').addEventListener('change',e=>{const t=e.target;
+if(t.dataset.dx){S.dx=t.checked?[...S.dx,t.dataset.dx]:S.dx.filter(x=>x!==t.dataset.dx);t.parentNode.classList.toggle('on',t.checked)}
+else if(t.dataset.sym){S.sym=t.checked?[...S.sym,t.dataset.sym]:S.sym.filter(x=>x!==t.dataset.sym);t.parentNode.classList.toggle('on',t.checked)}
+else if(t.dataset.prep!=null)S.prep[t.dataset.prep]=t.checked;
+else if(t.dataset.mfs){S.mfs=S.mfs||{};S.mfs[t.dataset.mfs]=t.value}
+else if(t.dataset.mf==='behov'){const m=S.meds.find(x=>x.id===t.closest('.med').dataset.id);m.behov=t.checked;t.parentNode.classList.toggle('on',t.checked)}
+else return;all()});
+$('meds').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;S.meds=S.meds.filter(m=>m.id!==id);renderMeds();all()});
+function findDrug(v){const l=v.toLowerCase().trim();return byName[l]||byName[l.split(/[\s(]/)[0]]||D.find(x=>l.includes(x.n.toLowerCase()))||null}
+function addMed(){const v=$('medin').value.trim();if(!v)return;const l=v.toLowerCase();
+const d=findDrug(v);
+S.meds.push({id:'m'+Date.now(),name:v,key:d?d.n:null,dose:'',behov:false,ind:''});$('medin').value='';renderMeds();all();
+const last=$('meds').lastElementChild?.querySelector('[data-mf=dose]');if(last)last.focus()}
+$('medadd').addEventListener('click',addMed);
+$('medin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addMed()}});
+$('medlist').innerHTML=D.flatMap(d=>[d.n].concat(d.b.split(',').map(x=>x.trim().replace(/\s*\(.*\)/,'')))).filter((x,i,a)=>x&&a.indexOf(x)===i).map(x=>`<option value="${esc(x)}">`).join('');
+['f','v','m'].forEach(k=>$('tab-'+k).addEventListener('click',()=>{['f','v','m'].forEach(j=>{$('tab-'+j).setAttribute('aria-selected',j===k);$('p'+j).classList.toggle('hide',j!==k)})}));
+$('pv').addEventListener('change',e=>{const id=e.target.dataset.vis;if(id){if(e.target.checked)delete S.excl[id];else S.excl[id]=1;save()}});
+$('pv').addEventListener('input',e=>{if(e.target.id==='notes'){S.notes=e.target.value;save()}});
+$('pv').addEventListener('click',async e=>{if(e.target.id!=='copy')return;const R=analyze(),C=R.C;
+const lines=['Forberedelse til legemiddelgjennomgang',`${S.alder||'?'} år, ${S.kjonn==='K'?'kvinne':S.kjonn==='M'?'mann':'?'}, ${S.vekt||'?'} kg${S.cfs?', CFS '+S.cfs:''}`,
+C.nyre!=null?`${C.src} ${C.nyre} mL/min. ACB-skår ${R.acb}.`:`ACB-skår ${R.acb}.`,'Diagnoser: '+(S.dx.map(k=>DXN[k]).concat(S.dxFree?[S.dxFree]:[]).join(', ')||'–'),
+'Legemidler: '+S.meds.map(m=>(m.key||m.name)+(m.dose?' '+m.dose:'')+(m.behov?' (behov)':'')).join('; '),'','Problemstillinger:'];
+R.F.filter(f=>f.q&&!S.excl[f.id]).forEach((f,i)=>lines.push(`${i+1}. ${f.q}${f.lvl>0?' ['+f.t+']':''}`));
+if(S.notes)lines.push('','Notater: '+S.notes);
+try{await navigator.clipboard.writeText(lines.join('\n'));$('copied').textContent='Kopiert.'}catch(err){$('copied').textContent='Kopiering ble stoppet av nettleseren. Marker teksten manuelt.'}});
+$('case').addEventListener('change',e=>{S=DB.cases.find(c=>c.id===e.target.value);DB.cur=S.id;renderForm();all()});
+$('newcase').addEventListener('click',()=>{S=blank();DB.cases.push(S);DB.cur=S.id;renderForm();all();$('code').focus()});
+let delArm=0;$('delcase').addEventListener('click',e=>{if(!delArm){delArm=1;e.target.textContent='Trykk igjen for å slette';setTimeout(()=>{delArm=0;e.target.textContent='Slett denne'},3000);return}
+delArm=0;e.target.textContent='Slett denne';DB.cases=DB.cases.filter(c=>c!==S);if(!DB.cases.length)DB.cases.push(blank());S=DB.cases[0];DB.cur=S.id;renderForm();all()});
+
+/* ---------- Claude ---------- */
+let AI=null,WS=false;
+const anon=()=>{const C=calc();return{alder:S.alder,kjonn:S.kjonn,vekt:S.vekt,cfs:S.cfs,nyre:C.nyre!=null?C.src+' '+C.nyre:null,lab:Object.fromEntries(Object.entries(S.lab).filter(([k,v])=>v&&k!=='labdato')),diagnoser:S.dx.map(k=>DXN[k]),legemidler:S.meds.map(m=>({navn:m.key||m.name,dose:m.dose,behov:m.behov})),observasjoner:S.sym.map(k=>(SYM.find(s=>s[0]===k)||[])[1])}};
+const parseJ=t=>{const m=String(t).match(/\{[\s\S]*\}/);try{return m?JSON.parse(m[0]):null}catch(e){return null}};
+$('pm').addEventListener('click',async e=>{
+if(e.target.id==='ixcopy'){const t=S.meds.map(m=>m.key||m.name).join('\n');try{await navigator.clipboard.writeText(t);$('ixmsg').textContent='Kopiert – lim inn i interaksjoner.no.'}catch(err){$('ixmsg').textContent='Kopiering ble stoppet av nettleseren.'}return}
+if(e.target.id==='ixai'&&AI){e.target.disabled=true;$('ixmsg').textContent='Claude sjekker alle kombinasjoner…';const R=analyze();
+try{const r=await AI(`Du hjelper en norsk sykepleier med interaksjonsanalyse før legemiddelgjennomgang hos en eldre pasient. Legemidler: ${JSON.stringify(S.meds.map(m=>(m.key||m.name).slice(0,80)))}. Alder ${S.alder||'ukjent'}. Disse interaksjonene er allerede funnet: ${JSON.stringify(R.IX.map(x=>x.a+' + '+x.b))}. Sjekk ALLE par systematisk og finn klinisk relevante interaksjoner som IKKE allerede er listet (bruk interaksjoner.no/DMP, Felleskatalogen og Norsk legemiddelhåndbok). Svar KUN med JSON på norsk: {"par":[{"a":"legemiddel","b":"legemiddel","grad":"Alvorlig|Moderat|Mindre","effekt":"mekanisme og konsekvens, kort","tiltak":"kort tiltak"}],"kilder":[{"title":"...","url":"https://..."}]}`,{webSearch:WS});
+const j=parseJ(r.text)||{par:[]};if(r.sources&&!j.kilder)j.kilder=r.sources;j.sig=medSig();S.aiIx=j;save();$('ixaiout').innerHTML=aiIxHtml(j);$('ixmsg').textContent='';$('jtext').value=journal(analyze())}
+catch(err){$('ixmsg').textContent=err.code==='rate_limited'?'For mange forespørsler – prøv igjen om litt.':'Kunne ikke hente svar.'}
+e.target.disabled=false;return}
+const id=e.target.dataset.ailook;if(!id||!AI)return;const m=S.meds.find(x=>x.id===id);e.target.disabled=true;e.target.textContent='Slår opp…';
+try{const r=await AI(`Du hjelper en norsk sykepleier med legemiddelgjennomgang hos eldre. Legemiddel: "${(m.key||m.name).slice(0,80)}". Bruk norske kilder (Felleskatalogen, Norsk legemiddelhåndbok, Helsebiblioteket, Legeappen). Svar KUN med JSON på norsk: {"gruppe":"virkestoff og legemiddelgruppe","indikasjoner":["..."],"bivirkninger":["viktigste hos eldre"],"eldre":"forsiktighetsregler hos eldre/skrøpelige, STOPP/NORGEP-NH","nyre":"dosering ved nedsatt nyrefunksjon","acb":tall 0-3,"kilder":[{"title":"...","url":"https://..."}]}`,{webSearch:WS});
+const j=parseJ(r.text)||{eldre:r.text};if(r.sources&&!j.kilder)j.kilder=r.sources;m.ai=j;save();renderRes();$('tab-m').click()}
+catch(err){e.target.textContent=err.code==='rate_limited'?'For mange forespørsler – prøv senere':'Feilet';}});
+$('pf').addEventListener('click',async e=>{if(e.target.id!=='aigo'||!AI)return;const out=$('aiout');e.target.disabled=true;out.textContent='Claude tenker…';
+const known=analyze().F.filter(f=>f.lvl>0).map(f=>f.t);
+try{const r=await AI(`Du hjelper en norsk sykepleier med å forberede legemiddelgjennomgang med lege for en eldre/skrøpelig pasient (anonyme data under). Bruk STOPP/START v3, STOPPFrail, STOPPFall, NORGEP-NH, Norsk legemiddelhåndbok, Felleskatalogen og Metodebok for sykehjemsmedisin. Følgende funn er allerede registrert: ${JSON.stringify(known)}. Finn INNTIL 6 ytterligere relevante problemstillinger som ikke allerede er dekket. For hver: én linje med problemet og ett konkret spørsmål sykepleier kan stille legen. Kort, på norsk, punktliste. Ikke still diagnoser eller gi doseringsordre. Data: ${JSON.stringify(anon())}`,{webSearch:WS,onText:({text})=>{out.textContent=text}});
+out.textContent=r.text;if(r.sources&&r.sources.length){const p=document.createElement('p');p.className='src';r.sources.filter(s=>/^https?:\/\//.test(s.url)).forEach(s=>{const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener';a.textContent=s.title||s.url;p.append(a,' · ')});out.append(p)}}
+catch(err){out.textContent=err.code==='rate_limited'?'For mange forespørsler – prøv igjen om litt.':'Kunne ikke hente svar.'}
+e.target.disabled=false});
+(async()=>{try{if(!window.claude)return;const s=await window.claude.use('sample');if(!s)return;try{WS=!!(await s.limits()).webSearch}catch(e){}AI=(p,o)=>s(p,o);document.querySelectorAll('.ai-only').forEach(e=>e.classList.remove('hide'));renderRes()}catch(e){}})();
+
+renderForm();renderRes();
+}
+</script>
+<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>

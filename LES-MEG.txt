@@ -1,0 +1,49 @@
+FORBEREDELSE TIL LEGEMIDDELGJENNOMGANG – APPVERSJON
+====================================================
+
+Hva dette er
+------------
+En frittstående versjon av verktøyet. Den trenger ikke Claude, ikke innlogging
+og ikke nett etter første åpning. Alt regelsett (STOPP/START, STOPPFrail,
+STOPPFall, nyredosering, interaksjoner, Morse fallskår, journalnotat) ligger
+inne i filen index.html.
+
+Det eneste som mangler i forhold til Claude-versjonen er knappene
+«Slå opp med Claude» og «Full interaksjonssjekk med Claude». De vises ikke her.
+
+Personvern
+----------
+- Ingen data sendes noe sted. Alt lagres bare i nettleseren på enheten som brukes.
+- Bruk bare anonym kode, aldri navn eller fødselsnummer.
+- På delte PC-er: slett pasienten («Slett denne») når du er ferdig.
+
+Tre måter å ta den i bruk
+-------------------------
+1) Raskest, én PC: Pakk ut zip-filen og dobbeltklikk index.html.
+   Virker i Edge/Chrome/Firefox/Safari. (Kan ikke «installeres» på denne måten,
+   men fungerer fullt ut.)
+
+2) Som app på mobil/nettbrett/PC: Mappen må ligge på en nettadresse (https).
+   Eksempler:
+   - Netlify Drop (gratis): gå til https://app.netlify.com/drop og dra hele mappen inn.
+   - GitHub Pages (gratis).
+   - Kommunens/sykehusets intranett: gi mappen til IT.
+   Åpne adressen, og velg:
+   - iPhone/iPad (Safari): Del-knappen → «Legg til på Hjem-skjerm».
+   - Android (Chrome): meny ⋮ → «Installer app» / «Legg til på startskjermen».
+   - PC (Edge/Chrome): installer-ikonet i adressefeltet.
+   Etter første åpning virker appen også uten nett.
+
+3) Del med kollegaer: send lenken fra punkt 2, eller send zip-filen.
+
+Viktig
+------
+Beslutningsstøtte, ikke fasit. Regelsettet er forenklet og bør kvalitetssikres
+av lege eller farmasøyt før bruk i drift. Legen har ansvaret for beslutningene.
+
+Filer
+-----
+index.html            selve appen
+manifest.webmanifest  gjør at den kan installeres
+sw.js                 gjør at den virker uten nett
+icon-*.png            app-ikon
