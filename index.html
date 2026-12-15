@@ -129,8 +129,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <h2>Blodprøver og målinger</h2>
 <div class="grid" id="labs"></div>
 <div class="calc" id="calc"></div>
-<h3>NEWS2</h3>
-<p class="note">Systolisk BT og puls hentes fra feltene over. Bruk SpO₂-skala 2 bare når lege har bestemt målområde 88–92 % (f.eks. KOLS med CO₂-retensjon).</p>
+<h3>NEWS2 og vitale målinger</h3>
+<p class="note">Diastolisk BT inngår ikke i NEWS2, men brukes i journalnotatet. Bruk SpO₂-skala 2 bare når lege har bestemt målområde 88–92 % (f.eks. KOLS med CO₂-retensjon).</p>
 <div class="grid" id="news"></div>
 <div class="calc" id="newsres"></div>
 <p class="note">Kreatininclearance regnes med Cockcroft-Gault når vekt er lagt inn, eGFR med CKD-EPI 2021. Nyredosering i Felleskatalogen bruker ofte clearance, så den brukes når den finnes.</p>
@@ -196,7 +196,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v6.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v7.</p>
 </footer>
 
 <script>
@@ -204,7 +204,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 const DX=[['ht','Hypertensjon'],['hs','Hjertesvikt'],['af','Atrieflimmer'],['ihd','Koronarsykdom/angina'],['slag','Hjerneslag/TIA'],['vte','DVT/lungeemboli'],['lip','Høyt kolesterol'],['dm','Diabetes type 2'],['ckd','Kronisk nyresykdom'],['odem','Ødem'],['kols','KOLS'],['astma','Astma'],['demens','Demens/kognitiv svikt'],['bpsd','Uro/aggresjon ved demens'],['dep','Depresjon'],['angst','Angst'],['sovn','Søvnvansker'],['psyk','Psykose'],['bipolar','Bipolar lidelse'],['pd','Parkinson'],['epi','Epilepsi'],['smerte','Smerter/artrose'],['nevrosmerte','Nevropatisk smerte'],['ra','Revmatoid artritt'],['pmr','Polymyalgia revmatika'],['gikt','Urinsyregikt'],['op','Osteoporose/lavenergibrudd'],['vitd','Vitamin D-mangel'],['fall','Fall/fallrisiko'],['gerd','Refluks/ulcus'],['obst','Obstipasjon'],['kvalme','Kvalme'],['blaere','Overaktiv blære'],['bph','Prostatahyperplasi'],['uvi','Residiverende UVI'],['hypot','Hypotyreose'],['anemi','Anemi/jernmangel'],['b12','B12-mangel'],['glaukom','Glaukom'],['allergi','Allergi/kløe'],['rls','Urolige bein'],['hypok','Hypokalemi'],['pall','Palliativ fase']];
 const DXN=Object.fromEntries(DX);
 const SYM=[['fall','Fall'],['svim','Svimmelhet'],['orto','Ortostatisk BT-fall'],['forv','Forvirring/delir'],['kogn','Økende kognitiv svikt'],['tretthet','Søvnighet/tretthet'],['uro','Uro/agitasjon'],['obst','Obstipasjon'],['munn','Munntørrhet'],['urinret','Urinretensjon'],['inkont','Inkontinens'],['kvalme','Kvalme'],['matlyst','Nedsatt matlyst/vekttap'],['diare','Diaré'],['blod','Blødning/blåmerker'],['odem','Ødem'],['hoste','Tørrhoste'],['brady','Lav puls'],['hypogl','Føling/lavt blodsukker'],['svelg','Svelgvansker'],['smerte','Dårlig smertelindret'],['sovn','Dårlig søvn'],['etterl','Tar ikke legemidlene som forskrevet'],['kateter','Permanent urinkateter'],['inkpers','Vedvarende inkontinens']];
-const LABS=[['kreat','Kreatinin','µmol/L'],['egfr','eGFR (lab)','mL/min'],['na','Natrium','mmol/L'],['k','Kalium','mmol/L'],['hb','Hb','g/dL'],['hba1c','HbA1c','mmol/mol'],['inr','INR',''],['alat','ALAT','U/L'],['alb','Albumin','g/L'],['tsh','TSH','mIE/L'],['ca','Kalsium (korr.)','mmol/L'],['b12v','B12','pmol/L'],['vitdv','25-OH vit D','nmol/L'],['digk','Digoksin-kons.','nmol/L'],['crp','CRP','mg/L'],['bts','BT systolisk','mmHg'],['btd','BT diastolisk','mmHg'],['puls','Puls','/min'],['labdato','Dato prøver','']];
+const LABS=[['kreat','Kreatinin','µmol/L'],['egfr','eGFR (lab)','mL/min'],['na','Natrium','mmol/L'],['k','Kalium','mmol/L'],['hb','Hb','g/dL'],['hba1c','HbA1c','mmol/mol'],['inr','INR',''],['alat','ALAT','U/L'],['alb','Albumin','g/L'],['tsh','TSH','mIE/L'],['ca','Kalsium (korr.)','mmol/L'],['b12v','B12','pmol/L'],['vitdv','25-OH vit D','nmol/L'],['digk','Digoksin-kons.','nmol/L'],['crp','CRP','mg/L'],['labdato','Dato prøver','']];
 const PREP=['Beste kilde brukt (PLL, Kjernejournal, multidose, epikrise, egen liste)','Bekreftet med pasient eller den som gir legemidlene','Etterlevelse avklart (tar pasienten det som står?)','CAVE / legemiddelreaksjoner registrert','Behovsmedisiner og hvor ofte de brukes','Reseptfrie legemidler, kosttilskudd og naturlegemidler','Sprøyter, inhalatorer, plaster, dråper, stikkpiller, kremer og salver','Faste legemidler som ikke tas daglig (f.eks. ukentlig)','Reseptformidleren kontrollert for doble/uaktuelle resepter','Blodprøver tatt (nyrefunksjon m.m.) eller bestilt','Andre tester vurdert (EKG, BT liggende/stående, MMSE, depresjon)','Pasient/pårørende invitert og spurt om ønsker og behandlingsmål','Vaksinestatus (SYSVAK) sjekket','Behov for hjelp til håndtering / multidose vurdert'];
 
 const MFS=[['hist','Fall siste 3 måneder',[['0','Nei'],['25','Ja']]],['dx2','Mer enn én medisinsk diagnose',[['0','Nei'],['15','Ja']]],['aid','Ganghjelpemiddel',[['0','Ingen / sengeliggende / går med hjelp'],['15','Krykker, stokk eller rullator'],['30','Støtter seg på møbler']]],['iv','Intravenøs tilgang / venekanyle',[['0','Nei'],['20','Ja']]],['gait','Gange / forflytning',[['0','Normal / sengeliggende / immobil'],['10','Svak'],['20','Svekket (ustø, trenger støtte)']]],['ment','Mental status',[['0','Kjenner egne begrensninger'],['15','Overvurderer / glemmer begrensninger']]]];
@@ -213,7 +213,7 @@ const mfsVal=k=>(S.mfs&&S.mfs[k]!=null)?S.mfs[k]:mfsGuess(k);
 const mfsScore=()=>MFS.reduce((s,[k])=>s+Number(mfsVal(k)),0);
 const mfsLvl=x=>x>=45?'Høy':x>=25?'Moderat':'Lav';
 
-const NEWSF=[['rf','Respirasjonsfrekvens','/min'],['spo2','SpO₂','%'],['temp','Temperatur','°C']];
+const NEWSF=[['rf','Respirasjonsfrekvens','/min'],['spo2','SpO₂','%'],['bts','BT systolisk','mmHg'],['btd','BT diastolisk','mmHg'],['puls','Puls','/min'],['temp','Temperatur','°C']];
 const NEWSS=[['spskala','SpO₂-skala',[['1','Skala 1'],['2','Skala 2 (mål 88–92 %)']]],['o2','Oksygentilførsel',[['0','Nei, romluft'],['1','Ja']]],['acvpu','Bevissthet (ACVPU)',[['A','A – våken'],['C','C – ny forvirring'],['V','V – reagerer på tiltale'],['P','P – reagerer på smerte'],['U','U – ingen respons']]]];
 function news(){const l=S.lab,n=k=>num(l[k]);const rf=n('rf'),sp=n('spo2'),t=n('temp'),bt=n('bts'),pu=n('puls'),o2=l.o2==='1',sk2=l.spskala==='2',av=l.acvpu||'A';
 const p={};
@@ -790,7 +790,8 @@ L.push(`Legemiddelsamstemming: ${fast} faste og ${beh} behovslegemidler registre
 L.push('');
 if(labs.length||C.nyre!=null)L.push(`Prøvesvar og målinger: ${labs.join(', ')}${C.nyre!=null?`. Beregnet ${C.src} ${C.nyre} mL/min`:''}.`);
 L.push(`Observasjoner: ${sx.length?sx.join(', ').toLowerCase():'ingen spesielle registrert'}${S.symFree?'. '+S.symFree:''}.`);
-{const N=news();if(N.any){const lab={rf:'RF',spo2:'SpO₂',o2:'O₂',bts:'BT sys',puls:'puls',acvpu:'ACVPU',temp:'temp'};L.push(`NEWS2: ${N.sum} (${N.risk.toLowerCase()} risiko${N.complete?'':', ufullstendig'}). Delpoeng: ${Object.entries(N.p).map(([k,v])=>lab[k]+' '+v).join(', ')}.`)}}
+{const N=news();if(N.any){const lab={rf:'RF',spo2:'SpO₂',o2:'O₂',bts:'BT sys',puls:'puls',acvpu:'ACVPU',temp:'temp'};const v=[['rf','RF',''],['spo2','SpO₂','%'],['bts','BT',''],['puls','puls',''],['temp','temp','°C']].filter(([k])=>S.lab[k]).map(([k,t,u])=>k==='bts'?`BT ${S.lab.bts}${S.lab.btd?'/'+S.lab.btd:''}`:`${t} ${S.lab[k]}${u}`).concat(S.lab.o2==='1'?['O₂-tilførsel']:[],S.lab.acvpu&&S.lab.acvpu!=='A'?['ACVPU '+S.lab.acvpu]:[]);
+L.push(`Vitale målinger: ${v.join(', ')}.`);L.push(`NEWS2: ${N.sum} (${N.risk.toLowerCase()} risiko${N.complete?'':', ufullstendig'}). Delpoeng: ${Object.entries(N.p).map(([k,v])=>lab[k]+' '+v).join(', ')}.`)}}
 L.push(`Fallrisiko: Morse Fall Scale ${ms} (${mfsLvl(ms).toLowerCase()} risiko).`);
 L.push(`Antikolinerg belastning: ACB-skår ${R.acb}.`);
 {const ai=S.aiIx&&S.aiIx.sig===medSig()?(S.aiIx.par||[]).filter(x=>x&&x.a):[];
