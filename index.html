@@ -129,6 +129,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <section>
 <h2>Blodprøver og målinger</h2>
 <div class="grid" id="labs"></div>
+<label class="chip" style="margin-top:10px;width:fit-content"><input type="checkbox" id="showprev">Sammenlign med forrige prøvesvar (sikker endring)</label>
 <div class="calc" id="calc"></div>
 <h3>NEWS2 og vitale målinger</h3>
 <p class="note">Diastolisk BT inngår ikke i NEWS2, men brukes i journalnotatet. Bruk SpO₂-skala 2 bare når lege har bestemt målområde 88–92 % (f.eks. KOLS med CO₂-retensjon).</p>
@@ -190,14 +191,14 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 </main>
 
 <footer>
-<p><b>Beslutningsstøtte, ikke fasit.</b> Regelsettet er bygd på DMPs sjekkliste for legemiddelgjennomgang (okt. 2025), Norsk legemiddelhåndbok «Eldre og legemidler» (rev. 17.08.2026) og «Legemiddelgjennomgang» med STOPP v3, START v3, STOPPFrail-2 og STOPPFall (norske oversettelser), samt ACB-skalaen. Det er forenklet. Kontroller alltid i
+<p><b>Beslutningsstøtte, ikke fasit.</b> Regelsettet er bygd på DMPs sjekkliste for legemiddelgjennomgang (okt. 2025), Norsk legemiddelhåndbok «Eldre og legemidler» (rev. 17.08.2026) og «Legemiddelgjennomgang» med STOPP v3, START v3, STOPPFrail-2 og STOPPFall (norske oversettelser), samt ACB-skalaen. NT-proBNP-referanser og analysevariasjon (sikker endring) er hentet fra Avdeling for laboratoriemedisin, Sykehuset Telemark – andre laboratorier kan ha andre tall. Det er forenklet. Kontroller alltid i
 <a href="https://www.felleskatalogen.no/">Felleskatalogen</a>,
 <a href="https://www.legemiddelhandboka.no/">Legemiddelhåndboka</a> (kap. G24 og G27),
 <a href="https://www.metodebok.no/">Metodebok for sykehjemsmedisin</a>,
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v9.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v10.</p>
 </footer>
 
 <script>
@@ -214,6 +215,10 @@ const mfsVal=k=>(S.mfs&&S.mfs[k]!=null)?S.mfs[k]:mfsGuess(k);
 const mfsScore=()=>MFS.reduce((s,[k])=>s+Number(mfsVal(k)),0);
 const mfsLvl=x=>x>=45?'Høy':x>=25?'Moderat':'Lav';
 
+/* Analysevariasjon (Avdeling for laboratoriemedisin, STHF): CVa og CVt i %. RCV (95 %) = 2,77 × CVt */
+const CV={kreat:[3,5.3],egfr:[3,5.3],na:[1,1.2],k:[1.7,4.3],hb:[2,3.4],hba1c:[3,3.4],inr:[2.9,3.8],alat:[8,14.9],alb:[2.1,3.3],tsh:[4.7,18.4],ca:[1.8,2.5],b12v:[10,12],vitdv:[11,12.9],digk:[6,6],crp:[5,35.1],probnp:[8,26.3]};
+const rcv=k=>CV[k]?Math.round(2.77*CV[k][1]):null;
+function chg(k){const a=num(S.lab[k]),b=num((S.prev||{})[k]);if(a==null||b==null||!b||!CV[k])return null;const pct=(a-b)/b*100,r=rcv(k);return{a,b,pct,r,sig:Math.abs(pct)>r,up:pct>0}}
 const NEWSF=[['rf','Respirasjonsfrekvens','/min'],['spo2','SpO₂','%'],['bts','BT systolisk','mmHg'],['btd','BT diastolisk','mmHg'],['puls','Puls','/min'],['temp','Temperatur','°C']];
 const NEWSS=[['spskala','SpO₂-skala',[['1','Skala 1'],['2','Skala 2 (mål 88–92 %)']]],['o2','Oksygentilførsel',[['0','Nei, romluft'],['1','Ja']]],['acvpu','Bevissthet (ACVPU)',[['A','A – våken'],['C','C – ny forvirring'],['V','V – reagerer på tiltale'],['P','P – reagerer på smerte'],['U','U – ingen respons']]]];
 function news(){const l=S.lab,n=k=>num(l[k]);const rf=n('rf'),sp=n('spo2'),t=n('temp'),bt=n('bts'),pu=n('puls'),o2=l.o2==='1',sk2=l.spskala==='2',av=l.acvpu||'A';
@@ -404,7 +409,7 @@ lab:{kreat:'118',na:'131',k:'5.3',hb:'10.9',alb:'33',alat:'22',tsh:'2.1',probnp:
 dx:['af','hs','ht','demens','op','smerte','fall','blaere'],dxFree:'Tidligere hoftebrudd høyre side (2024)',
 meds:mk([['Apiksaban','5 mg x 2'],['Acetylsalisylsyre','75 mg x 1'],['Furosemid','40 mg x 1'],['Ramipril','5 mg x 1'],['Spironolakton','25 mg x 1'],['Metoprolol','50 mg x 1'],['Sertralin','50 mg x 1','','Depresjon (startet 2022)'],['Zopiklon','3,75 mg kveld'],['Kodein + paracetamol','2 tabl ved behov',1],['Tolterodin','2 mg x 2'],['Pantoprazol','40 mg x 1'],['Donepezil','10 mg x 1'],['Paracetamol','1 g ved behov, maks x 3',1]],'m'),
 sym:['svim','obst','forv','fall','munn','tretthet'],symFree:'To fall siste måned, begge på natt ved toalettbesøk. Mer forvirret om ettermiddagen. Avføring hver 4. dag.',
-prep:{0:true,1:true,3:true,4:true,8:true},mfs:{hist:'25',dx2:'15',aid:'15',iv:'0',gait:'20',ment:'15'},
+showPrev:true,prev:{kreat:'96',na:'136',hb:'11.9',probnp:'1500',k:'4.6',dato:'2026-09-10'},prep:{0:true,1:true,3:true,4:true,8:true},mfs:{hist:'25',dx2:'15',aid:'15',iv:'0',gait:'20',ment:'15'},
 notes:'Datter ønsker å delta på legemiddelgjennomgangen. Behandlingsmål: trygghet og livskvalitet.'}),
 Object.assign(blank(),{id:'eks2',code:'Eksempel 2: korttid etter hoftebrudd (oppdiktet)',alder:'84',kjonn:'M',vekt:'64',hoyde:'176',cfs:'6',bo:'Sykehjem korttid',cave:'Ingen kjente',
 adm:'Personalet gir alt',alk:'Lite/av og til',roy:'Tidligere',kogf:'Lett svikt',adl:'Trenger noe hjelp',
@@ -412,12 +417,12 @@ lab:{kreat:'135',na:'134',k:'4.2',hb:'10.2',hba1c:'52',alb:'31',alat:'30',crp:'3
 dx:['op','kols','dm','ht','bph','ckd','smerte','fall','sovn'],dxFree:'Operert for lårhalsbrudd venstre side 08.12. Delirium under sykehusoppholdet.',
 meds:mk([['Oksykodon','OxyContin 10 mg x 2'],['Oksykodon','OxyNorm 5 mg ved behov',1],['Paracetamol','1 g x 4'],['Enoksaparin','Klexane 40 mg x 1','','Tromboseprofylakse etter hoftekirurgi, til 05.01.'],['Metformin','1000 mg x 2'],['Glimepirid','2 mg x 1'],['Amlodipin','10 mg x 1'],['Losartan','50 mg x 1'],['Furosemid','40 mg x 1'],['Tamsulosin','0,4 mg x 1'],['Tiotropium','Spiriva 1 inh x 1'],['Budesonid/formoterol','Symbicort 2 inh x 2'],['Zopiklon','7,5 mg kveld'],['Haloperidol','0,5 mg ved behov (uro)',1],['Omeprazol','20 mg x 1']],'k'),
 sym:['forv','tretthet','obst','svim','matlyst','orto'],symFree:'Kom fra sykehus i går. Svingende våkenhet og forvirring, særlig kveld. Spiser lite, drikker lite. Ingen avføring på 4 dager. Svimmel ved mobilisering.',
-prep:{0:true,3:true},mfs:{hist:'25',dx2:'15',aid:'15',iv:'0',gait:'20',ment:'15'},
+showPrev:true,prev:{kreat:'92',hb:'13.1',na:'138',crp:'4',dato:'2026-11-20'},prep:{0:true,3:true},mfs:{hist:'25',dx2:'15',aid:'15',iv:'0',gait:'20',ment:'15'},
 notes:'Mål: tilbake til egen bolig med hjemmetjeneste. Furosemid, zopiklon og omeprazol startet på sykehus – epikrisen sier ikke hvorfor.'})];
 const sample=()=>SAMPLES()[0];
 let DB;try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!DB||!DB.cases||!DB.cases.length)DB={cur:'eks',cases:SAMPLES(),ex:3};
-if((DB.ex||1)<3){const sm=SAMPLES();DB.cases=DB.cases.filter(c=>c.id!=='eks'&&c.id!=='eks2');DB.cases.unshift(...sm);DB.ex=3;if(!DB.cases.some(c=>c.id===DB.cur))DB.cur='eks'}
+if(!DB||!DB.cases||!DB.cases.length)DB={cur:'eks',cases:SAMPLES(),ex:4};
+if((DB.ex||1)<4){const sm=SAMPLES();DB.cases=DB.cases.filter(c=>c.id!=='eks'&&c.id!=='eks2');DB.cases.unshift(...sm);DB.ex=4;if(!DB.cases.some(c=>c.id===DB.cur))DB.cur='eks'}
 let S=DB.cases.find(c=>c.id===DB.cur)||DB.cases[0];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
 
@@ -711,11 +716,21 @@ if(ca!=null&&ca>2.6)add(2,'Blodprøver',`Kalsium ${ca}`,`Hyperkalsemi.${has('cad
 if(dg!=null&&has('dig').length&&dg>1.2)add(dg>2?3:2,'Blodprøver',`Digoksin ${dg} nmol/L`,'Over anbefalt nivå for eldre (ca. 0,6–1,2 nmol/L).','Bør digoksindosen reduseres?',['lmh']);
 if(a1c!=null&&a1c>75&&has('met','su','ins','dpp4','glp1','sglt2').length)add(1,'Blodprøver',`HbA1c ${a1c}`,'Høy verdi. Hos skrøpelige eldre er målet å unngå symptomer og føling.','Er blodsukkerbehandlingen tilpasset?',['hb']);
 if(alat!=null&&alat>105)add(2,'Blodprøver',`ALAT ${alat}`,`Forhøyet leverprøve.${has('statin','mtx','amio','para').length?' Vurder '+nm(has('statin','mtx','amio','para'))+'.':''}`,'Trengs utredning eller dosejustering?',['lmh']);
-{const bnp=L('probnp'),ag=C.a;if(bnp!=null){const hi=ag==null?900:ag<50?450:ag<=75?900:1800;
-const fl=has('nsaid','ccbnd','pred','gaba');
-if(bnp>=hi)add(dx('hs')?2:3,'Blodprøver',`NT-proBNP ${bnp} ng/L`,`${dx('hs')?'Høy verdi hos pasient med hjertesvikt – kan tyde på forverring/væskeopphopning.':'Høy verdi uten registrert hjertesvikt – mulig ikke-diagnostisert hjertesvikt.'} Grensen for sannsynlig akutt hjertesvikt er ca. ${hi} ng/L for alderen. Verdien øker også ved nyresvikt, atrieflimmer og høy alder.${fl.length?' Legemidler som kan gi væskeretensjon: '+nm(fl)+'.':''}`,dx('hs')?'Er hjertesviktbehandlingen (diuretika, ACE/ARB, betablokker, SGLT2) optimal? Vektkontroll?':'Bør pasienten utredes for hjertesvikt (ekkokardiografi)?',['lmh','mb'],'bnp');
-else if(bnp>=125&&!dx('hs'))add(1,'Blodprøver',`NT-proBNP ${bnp} ng/L`,'Over grensen (125 ng/L) der hjertesvikt kan utelukkes ved ikke-akutte symptomer, men under grensen for sannsynlig akutt hjertesvikt.','Er hjertesvikt vurdert?',['mb'],'bnp');
-else if(bnp<125&&has('loop').length&&!dx('hs'))add(2,'Blodprøver',`NT-proBNP ${bnp} ng/L`,'Lav verdi taler mot hjertesvikt. Slyngediuretikum uten hjertesvikt er ofte ikke indisert (STOPP B8).','Kan diuretikumet trappes ned?',['lmh'],'bnp')}}
+{const bnp=L('probnp'),ag=C.a;if(bnp!=null){
+const f=S.kjonn==='K',ref=ag==null?null:ag<45?(f?130:86):ag<55?(f?249:121):ag<65?(f?287:210):ag<75?(f?301:376):(f?738:486);
+const oth=[(C.nyre!=null&&C.nyre<60)||dx('ckd')?'nedsatt nyrefunksjon':'',dx('af')?'atrieflimmer':'',(L('hb')!=null&&L('hb')<(f?12:13))||dx('anemi')?'anemi':'',dx('kols')?'KOLS':'',L('crp')!=null&&L('crp')>50?'infeksjon (CRP '+L('crp')+')':'',dx('slag')?'hjerneslag':''].filter(Boolean);
+const bmiH=bmi!=null&&bmi>=30;const fl=has('nsaid','ccbnd','pred','gaba');const c=chg('probnp');
+const ctx=`${ref?' Øvre referansegrense for '+(f?'kvinner':'menn')+' i alderen er '+ref+' ng/L.':''}${oth.length?' Andre mulige årsaker til forhøyet verdi hos pasienten: '+oth.join(', ')+'.':''}${bmiH?' Høy BMI gir lavere NT-proBNP (kan maskere hjertesvikt).':''}${fl.length?' Legemidler som kan gi væskeretensjon: '+nm(fl)+'.':''}${c?' Endring fra forrige: '+(c.up?'+':'')+Math.round(c.pct)+' % ('+(c.sig?'sikker endring':'innenfor biologisk variasjon, grense ±'+c.r+' %')+').':''}`;
+if(dx('hs')){if(c&&c.sig&&c.up)add(3,'Blodprøver',`NT-proBNP ${bnp} ng/L – sikker økning`,'Økning utover biologisk variasjon hos pasient med hjertesvikt kan tyde på forverring.'+ctx,'Er hjertesvikten forverret? Vekt, ødem, dyspné – trengs justering av diuretika/hjertesviktbehandling?',['mb'],'bnp');
+else if(ref&&bnp>ref)add(2,'Blodprøver',`NT-proBNP ${bnp} ng/L`,'Over referanseområdet hos pasient med hjertesvikt. Følg utviklingen; enkeltverdier varierer mye (biologisk variasjon ca. 25 %).'+ctx,'Er hjertesviktbehandlingen (diuretika, ACE/ARB, betablokker, SGLT2) optimal?',['mb'],'bnp')}
+else if(bnp>=300)add(3,'Blodprøver',`NT-proBNP ${bnp} ng/L`,'Over 300 ng/L: hjertesvikt kan ikke utelukkes, heller ikke ved akutte symptomer. Pasienten har ikke registrert hjertesvikt.'+ctx,'Bør pasienten utredes for hjertesvikt (ekkokardiografi)?',['mb'],'bnp');
+else if(bnp>=125)add(2,'Blodprøver',`NT-proBNP ${bnp} ng/L`,'Over 125 ng/L: hjertesvikt kan ikke utelukkes ved ikke-akutte symptomer.'+ctx,'Er hjertesvikt vurdert?',['mb'],'bnp');
+else if(has('loop').length)add(2,'Blodprøver',`NT-proBNP ${bnp} ng/L`,'Under 125 ng/L taler sterkt mot hjertesvikt. Slyngediuretikum uten hjertesvikt er ofte ikke indisert (STOPP B8).'+(bmiH?' Obs: høy BMI kan gi falskt lav verdi.':''),'Kan diuretikumet trappes ned?',['lmh','mb'],'bnp')}}
+// sikre endringer i blodprøver (RCV)
+{const ck=chg('kreat');if(ck&&ck.sig&&ck.up){const r=has('acei','arb','arni','loop','tiaz','mra','nsaid','met','sglt2','lith','dig');add(r.length?3:2,'Blodprøver',`Kreatinin økt ${Math.round(ck.pct)} % (${ck.b} → ${ck.a})`,`Økningen er større enn analyse- og biologisk variasjon (±${ck.r} %) – mulig akutt nyreskade/dehydrering.${r.length?' Legemidler som kan forverre eller må dosejusteres: '+nm(r)+'.':''}`,'Bør nyretoksiske/nyreutskilte legemidler pauses eller dosen justeres? Væskeinntak?',['lmh'],'rcv:kreat')}
+const ch=chg('hb');if(ch&&ch.sig&&!ch.up){const b=blod.concat(plt,has('nsaid','ssri','snri'));add(b.length?3:2,'Blodprøver',`Hb falt ${Math.round(-ch.pct)} % (${ch.b} → ${ch.a})`,`Fallet er større enn normal variasjon (±${ch.r} %).${b.length?' Pasienten bruker blødningsøkende legemidler: '+nm(b)+'. Vurder blødning.':''}`,'Kan det være blødning? Trengs utredning eller endring av blodfortynnende?',['lmh'],'rcv:hb')}
+const cn=chg('na');if(cn&&cn.sig&&!cn.up&&cn.a<138){add(2,'Blodprøver',`Natrium falt (${cn.b} → ${cn.a})`,`Sikker endring (grense ±${cn.r} %). Hyponatremi utvikler seg ofte etter oppstart eller doseøkning av f.eks. SSRI, tiazid, antiepileptika eller PPI.`,'Er noe startet eller endret nylig som kan forklare fallet?',['lmh'],'rcv:na')}
+const cK=chg('k');if(cK&&cK.sig&&cK.up&&cK.a>4.8)add(2,'Blodprøver',`Kalium steg (${cK.b} → ${cK.a})`,`Sikker endring (grense ±${cK.r} %).`,'Kan kaliumøkende legemidler være årsaken?',['lmh'],'rcv:k')}
 if(alb!=null&&alb<35)add(1,'Blodprøver',`Albumin ${alb}`,'Kan tyde på underernæring. Paracetamol maks 3 g/døgn ved lav vekt/underernæring.','Er ernæringsstatus vurdert (MNA)?',['mb']);
 if(b12!=null&&b12<150)add(2,'Blodprøver',`B12 ${b12}`,`Lav B12${has('met','ppi').length?' – metformin og PPI kan bidra':''}.`,'Skal B12 startes?',['lmh']);
 if(vd!=null&&vd<50&&!has('cad','vitd').length)add(1,'Blodprøver',`Vitamin D ${vd}`,'Lav vitamin D.','Skal vitamin D startes?',['mb']);
@@ -753,7 +768,8 @@ const LV=['','t1','t2','t3'],LN=['Generelt','Info','Bør vurderes','Rødt flagg'
 
 function renderForm(){
 document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el.dataset.k]??''});
-$('labs').innerHTML=LABS.map(([k,t,u])=>`<div><label for="lab-${k}">${t}${u?' <span style="font-weight:400">('+u+')</span>':''}</label><input id="lab-${k}" data-lab="${k}" ${k==='labdato'?'type="date"':'inputmode="decimal"'} value="${esc(S.lab[k]??'')}"></div>`).join('');
+$('labs').innerHTML=LABS.map(([k,t,u])=>`<div><label for="lab-${k}">${t}${u?' <span style="font-weight:400">('+u+')</span>':''}</label><input id="lab-${k}" data-lab="${k}" ${k==='labdato'?'type="date"':'inputmode="decimal"'} value="${esc(S.lab[k]??'')}">${S.showPrev&&CV[k]?`<input aria-label="Forrige ${t}" placeholder="Forrige" data-prev="${k}" inputmode="decimal" value="${esc((S.prev||{})[k]??'')}" style="margin-top:4px;min-height:36px;font-size:15px"><span class="note" id="chg-${k}"></span>`:''}</div>`).join('')+(S.showPrev?`<div><label for="prevdato">Dato forrige prøver</label><input id="prevdato" type="date" data-prev="dato" value="${esc((S.prev||{}).dato??'')}"></div>`:'');
+$('showprev').checked=!!S.showPrev;
 $('dx').innerHTML=DX.map(([k,t])=>`<label class="chip${S.dx.includes(k)?' on':''}"><input type="checkbox" data-dx="${k}"${S.dx.includes(k)?' checked':''}>${t}</label>`).join('');
 $('sym').innerHTML=SYM.map(([k,t])=>`<label class="chip${S.sym.includes(k)?' on':''}"><input type="checkbox" data-sym="${k}"${S.sym.includes(k)?' checked':''}>${t}</label>`).join('');
 $('news').innerHTML=NEWSF.map(([k,t,u])=>`<div><label for="lab-${k}">${t} <span style="font-weight:400">(${u})</span></label><input id="lab-${k}" data-lab="${k}" inputmode="decimal" value="${esc(S.lab[k]??'')}"></div>`).join('')+NEWSS.map(([k,t,o])=>`<div><label for="lab-${k}">${t}</label><select id="lab-${k}" data-lab="${k}">${o.map(([v,l])=>`<option value="${v}"${(S.lab[k]||o[0][0])===v?' selected':''}>${l}</option>`).join('')}</select></div>`).join('');
@@ -791,6 +807,7 @@ ${own.length?`<p style="margin:6px 0 2px"><b>Andre funn:</b></p><ul style="margi
 <p class="src" style="margin:4px 0"><a href="${fkUrl(n)}" target="_blank" rel="noopener">Søk i Felleskatalogen</a> · <a href="https://www.legemiddelhandboka.no/" target="_blank" rel="noopener">Legemiddelhåndboka</a> · <a href="https://www.bivirkningssok.no/" target="_blank" rel="noopener">Bivirkningssøk</a>${AI?` · <button class="sm" data-ailook="${esc(m.id)}">Slå opp med Claude</button>`:''}</p></div>`}).join(''):'<p class="note">Ingen legemidler lagt inn.</p>');
 if(AI)$('aibox')?.classList.remove('hide');
 MFS.forEach(([k])=>{const el=$('mfs-'+k);if(el&&!(S.mfs&&S.mfs[k]!=null))el.value=mfsGuess(k)});
+Object.keys(CV).forEach(k=>{const el=$('chg-'+k);if(!el)return;const c=chg(k);el.textContent=c?`${c.up?'+':''}${Math.round(c.pct)} % · ${c.sig?'sikker endring':'innenfor normal variasjon'} (grense ±${c.r} %)`:(CV[k]?`Sikker endring: > ±${rcv(k)} %`:'');el.style.color=c&&c.sig?'var(--red)':''});
 {const N=news();$('newsres').innerHTML=N.any?`<span class="pill">NEWS2 <b>${N.sum}</b> · ${N.risk} risiko${N.complete?'':' (ufullstendig)'}</span>`:'<span class="note">Fyll inn verdiene for å beregne NEWS2.</span>'}
 const ms=mfsScore();$('mfsres').innerHTML=`<span class="pill">Morse-skår <b>${ms}</b> · ${mfsLvl(ms)} risiko</span>`;
 $('jtext').value=journal(R);
@@ -809,6 +826,7 @@ L.push(`Bakgrunn: ${S.alder?S.alder+' år':'Alder ikke oppgitt'}${S.kjonn?', '+(
 L.push('');
 L.push(`Legemiddelsamstemming: ${fast} faste og ${beh} behovslegemidler registrert.${prepDone.length?' Utført: '+prepDone.join('; ').toLowerCase()+'.':''}${prepMiss.length&&prepDone.length?' Gjenstår: '+prepMiss.join('; ').toLowerCase()+'.':''}${!prepDone.length?' Sjekkpunktene for samstemming er ikke krysset av.':''}`);
 L.push('');
+{const ch=Object.keys(CV).map(k=>[k,chg(k)]).filter(([k,c])=>c);if(ch.length)L.push(`Endring fra forrige prøvesvar${(S.prev||{}).dato?' ('+S.prev.dato+')':''}: `+ch.map(([k,c])=>`${(LABS.find(x=>x[0]===k)||[k,k])[1]} ${c.b} → ${c.a} (${c.up?'+':''}${Math.round(c.pct)} %, ${c.sig?'sikker endring':'innenfor normal variasjon'})`).join('; ')+'.')}
 if(labs.length||C.nyre!=null)L.push(`Prøvesvar og målinger: ${labs.join(', ')}${C.nyre!=null?`. Beregnet ${C.src} ${C.nyre} mL/min`:''}.`);
 L.push(`Observasjoner: ${sx.length?sx.join(', ').toLowerCase():'ingen spesielle registrert'}${S.symFree?'. '+S.symFree:''}.`);
 {const N=news();if(N.any){const lab={rf:'RF',spo2:'SpO₂',o2:'O₂',bts:'BT sys',puls:'puls',acvpu:'ACVPU',temp:'temp'};const v=[['rf','RF',''],['spo2','SpO₂','%'],['bts','BT',''],['puls','puls',''],['temp','temp','°C']].filter(([k])=>S.lab[k]).map(([k,t,u])=>k==='bts'?`BT ${S.lab.bts}${S.lab.btd?'/'+S.lab.btd:''}`:`${t} ${S.lab[k]}${u}`).concat(S.lab.o2==='1'?['O₂-tilførsel']:[],S.lab.acvpu&&S.lab.acvpu!=='A'?['ACVPU '+S.lab.acvpu]:[]);
@@ -847,6 +865,7 @@ function all(){renderRes();save()}
 $('form').addEventListener('input',e=>{const t=e.target;
 if(t.dataset.k){S[t.dataset.k]=t.value;if(t.dataset.k==='code')renderCases()}
 else if(t.dataset.lab)S.lab[t.dataset.lab]=t.value;
+else if(t.dataset.prev){S.prev=S.prev||{};S.prev[t.dataset.prev]=t.value}
 else if(t.dataset.mf&&t.dataset.mf!=='behov'){const m=S.meds.find(x=>x.id===t.closest('.med').dataset.id);m[t.dataset.mf]=t.value}
 else return;all()});
 $('form').addEventListener('change',e=>{const t=e.target;
@@ -877,6 +896,7 @@ if(S.notes)lines.push('','Notater: '+S.notes);
 try{await navigator.clipboard.writeText(lines.join('\n'));$('copied').textContent='Kopiert.'}catch(err){$('copied').textContent='Kopiering ble stoppet av nettleseren. Marker teksten manuelt.'}});
 $('case').addEventListener('change',e=>{S=DB.cases.find(c=>c.id===e.target.value);DB.cur=S.id;renderForm();all()});
 $('newcase').addEventListener('click',()=>{S=blank();DB.cases.push(S);DB.cur=S.id;renderForm();all();$('code').focus()});
+$('showprev').addEventListener('change',e=>{S.showPrev=e.target.checked;renderForm();all()});
 $('loadex').addEventListener('click',()=>{const sm=SAMPLES();DB.cases=DB.cases.filter(c=>c.id!=='eks'&&c.id!=='eks2');DB.cases.unshift(...sm);S=sm[0];DB.cur=S.id;save();renderForm();all()});
 let delArm=0;$('delcase').addEventListener('click',e=>{if(!delArm){delArm=1;e.target.textContent='Trykk igjen for å slette';setTimeout(()=>{delArm=0;e.target.textContent='Slett denne'},3000);return}
 delArm=0;e.target.textContent='Slett denne';DB.cases=DB.cases.filter(c=>c!==S);if(!DB.cases.length)DB.cases.push(blank());S=DB.cases[0];DB.cur=S.id;renderForm();all()});
