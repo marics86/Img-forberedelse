@@ -127,11 +127,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <div id="form">
 <section class="modes">
 <h2>Hva vil du gjøre?</h2>
-<div class="modegrid" role="radiogroup" aria-label="Velg type gjennomgang">
-<label class="mode"><input type="radio" name="mode" value="ind"><b>Legemidler mot diagnoser</b><span>Har hvert legemiddel en diagnose det skal virke på? Er det diagnoser uten behandling, eller legemidler som passer dårlig med en sykdom?</span></label>
-<label class="mode"><input type="radio" name="mode" value="frail"><b>Skrøpelighet og avmedisinering</b><span>Skrøpelighet, alder, diagnoser og legemidler sett under ett. Gir forslag til hva som kan seponeres, reduseres eller byttes.</span></label>
-<label class="mode"><input type="radio" name="mode" value="full"><b>Full kartlegging</b><span>Alt: blodprøver, NEWS2, fallrisiko, interaksjoner, samstemming, behovsmedisin og journalnotat.</span></label>
-</div>
+<select id="mode" aria-label="Velg type gjennomgang"><option value="ind">Legemidler mot diagnoser</option><option value="frail">Skrøpelighet og avmedisinering</option><option value="full">Full kartlegging</option></select>
+<p class="note" id="modedesc" style="margin:8px 0 0"></p>
 </section>
 <section data-modes="ind frail full">
 <h2>Pasient</h2>
@@ -294,7 +291,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v16.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v17.</p>
 </footer>
 
 <script>
@@ -509,6 +506,7 @@ const GRP=[
 ['prn','Behovsmedisin','Forslag til behovsmedisin ut fra legemidler og symptomer.',['Behovsmedisin']],
 ['gen','Generelt','',['Generelt']]];
 const MODEG={ind:['ind','sykd','gen'],frail:['avm','ind','sykd','fall','dose','int','gen'],full:GRP.map(g=>g[0])};
+const MODED={ind:'Har hvert legemiddel en diagnose det skal virke på? Er det diagnoser uten behandling, eller legemidler som passer dårlig med en sykdom? Viser bare pasient, diagnoser og legemidler.',frail:'Skrøpelighet, alder, diagnoser og legemidler sett under ett. Gir forslag til hva som kan seponeres, reduseres eller byttes (STOPP, STOPPFrail, antikolinerg belastning, fallrisiko, nyredosering). Skrøpelighetsveilederen åpnes automatisk.',full:'Alt: blodprøver, NEWS2, fallrisiko, interaksjoner, legemiddelsamstemming, behovsmedisin og journalnotat.'};
 const MODEN={ind:'Legemidler mot diagnoser',frail:'Skrøpelighet og avmedisinering',full:'Full kartlegging'};
 const catGrp=c=>(GRP.find(g=>g[3].includes(c))||GRP[GRP.length-1])[0];
 const EFF={asa:'Forebygge nytt hjerteinfarkt eller hjerneslag',plt:'Forebygge blodpropp etter hjerteinfarkt, stent eller hjerneslag',warf:'Forebygge hjerneslag ved atrieflimmer og behandle/forebygge blodpropp',doak:'Forebygge hjerneslag ved atrieflimmer og behandle/forebygge blodpropp',lmwh:'Forebygge eller behandle blodpropp',acei:'Senke blodtrykket, beskytte hjerte og nyrer, bedre hjertesvikt',arb:'Senke blodtrykket, beskytte hjerte og nyrer, bedre hjertesvikt',arni:'Bedre hjertesvikt og redusere innleggelser',ccb:'Senke blodtrykket, lindre angina',ccbnd:'Senke pulsen ved atrieflimmer, lindre angina',bb:'Senke pulsen, lindre angina, bedre hjertesvikt',loop:'Fjerne væske (ødem, tung pust) ved hjertesvikt',tiaz:'Senke blodtrykket',mra:'Bedre hjertesvikt, fjerne væske',dig:'Senke pulsen ved atrieflimmer, lindre hjertesvikt',nitr:'Forebygge og lindre angina',statin:'Forebygge hjerteinfarkt og hjerneslag (effekt etter 1–2 år)',ezet:'Senke kolesterol',sglt2:'Bedre hjertesvikt, beskytte nyrene, senke blodsukker',amio:'Holde normal hjerterytme',alfa:'Senke blodtrykket',alfau:'Lette vannlating ved forstørret prostata',ari:'Krympe prostata, lette vannlating',met:'Senke blodsukker',su:'Senke blodsukker',ins:'Senke blodsukker',dpp4:'Senke blodsukker',glp1:'Senke blodsukker og vekt',ppi:'Hele og forebygge magesår, lindre refluks, beskytte magen ved NSAID/ASA',laxo:'Myk avføring, forebygge forstoppelse',laxs:'Sette i gang tarmen ved forstoppelse',mcp:'Lindre kvalme',lop:'Stoppe diaré',para:'Lindre smerte og senke feber',nsaid:'Lindre smerte og betennelse',opiw:'Lindre moderat smerte',opi:'Lindre sterk smerte',gaba:'Lindre nervesmerter',tca:'Lindre nervesmerter eller depresjon',ssri:'Bedre depresjon og angst',snri:'Bedre depresjon og nervesmerter',mirt:'Bedre depresjon, bedre søvn og matlyst',benzo:'Dempe angst og uro, bedre søvn (kortvarig)',z:'Bedre søvn (kortvarig)',mela:'Bedre innsovning',ap:'Dempe psykose eller alvorlig aggresjon',aph:'Dempe uro (frarådes hos eldre)',ah1:'Lindre kløe eller allergi',ah2:'Lindre allergi og kløe',che:'Bremse kognitiv svikt ved demens',mem:'Bremse kognitiv svikt ved moderat/alvorlig demens',ldopa:'Bedre bevegelse ved Parkinson',dopag:'Bedre bevegelse ved Parkinson, restless legs',aed:'Forebygge epileptiske anfall, lindre nervesmerter',cbz:'Forebygge epileptiske anfall, lindre nervesmerter',blaere:'Mindre vannlatingstrang og lekkasje',mirab:'Mindre vannlatingstrang og lekkasje',levo:'Erstatte manglende stoffskiftehormon',pred:'Dempe betennelse (f.eks. PMR, KOLS-forverring)',bisf:'Forebygge brudd ved benskjørhet',deno:'Forebygge brudd ved benskjørhet',cad:'Forebygge brudd, sikre kalsium og vitamin D',vitd:'Rette opp vitamin D-mangel, forebygge fall/brudd',iron:'Rette opp jernmangel og anemi',b12:'Rette opp B12-mangel',fol:'Rette opp folatmangel',saba:'Lindre tung pust akutt',lama:'Lette pusten og forebygge KOLS-forverring',ics:'Forebygge astma/KOLS-forverring og lette pusten',lt:'Forebygge astmaanfall',allo:'Forebygge giktanfall',kolk:'Behandle eller forebygge giktanfall',kcl:'Holde kalium normalt (ofte ved vanndrivende)',tmp:'Behandle urinveisinfeksjon',nitro:'Behandle urinveisinfeksjon',meten:'Forebygge gjentatte urinveisinfeksjoner',mtx:'Dempe leddgikt eller annen betennelsessykdom',lith:'Stabilisere stemningsleiet',eye:'Senke øyetrykket ved glaukom',kinin:'Lindre leggkramper (frarådes)'};
@@ -534,7 +532,7 @@ const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4)
 const blank=()=>({id:'c'+Date.now(),regdato:today(),code:'',alder:'',kjonn:'',vekt:'',cfs:'',bo:'',cave:'',lab:{},dx:[],dxFree:'',meds:[],sym:[],symFree:'',prep:{},excl:{},notes:''});
 const mk=(list,pre)=>list.map(([n,dose,beh,ind],i)=>({id:pre+i,name:n,key:n,dose,behov:!!beh,ind:ind||''}));
 const SAMPLES=()=>[
-Object.assign(blank(),{id:'eks',code:'Eksempel 1: langtid (oppdiktet)',alder:'88',kjonn:'K',vekt:'51',hoyde:'158',cfs:'6',bo:'Sykehjem langtid',cave:'Penicillin (utslett)',
+Object.assign(blank(),{id:'eks',mode:'full',code:'Eksempel 1: langtid, full kartlegging (oppdiktet)',alder:'88',kjonn:'K',vekt:'51',hoyde:'158',cfs:'6',bo:'Sykehjem langtid',cave:'Penicillin (utslett)',
 adm:'Personalet gir alt',alk:'Ingen',roy:'Tidligere',kogf:'Moderat/alvorlig svikt',adl:'Avhengig av hjelp',
 lab:{kreat:'118',na:'131',k:'5.3',hb:'10.9',alb:'33',alat:'22',tsh:'2.1',probnp:'2400',b12v:'180',vitdv:'38',crp:'6',labdato:'2026-12-14',rf:'18',spo2:'95',temp:'36.8',bts:'108',btd:'62',puls:'58',spskala:'1',o2:'0',acvpu:'A'},
 dx:['af','hs','ht','demens','op','smerte','fall','blaere'],dxFree:'Tidligere hoftebrudd høyre side (2024)',
@@ -542,20 +540,35 @@ meds:mk([['Apiksaban','5 mg x 2'],['Acetylsalisylsyre','75 mg x 1'],['Furosemid'
 sym:['svim','obst','forv','fall','munn','tretthet','uro'],symFree:'To fall siste måned, begge på natt ved toalettbesøk. Mer forvirret og urolig om ettermiddagen, vandrer i gangen. Avføring hver 4. dag.',
 showPrev:true,prev:{kreat:'96',na:'136',hb:'11.9',probnp:'1500',k:'4.6',dato:'2026-09-10'},prep:{0:true,1:true,3:true,4:true,8:true},mfs:{hist:'25',dx2:'15',aid:'15',iv:'0',gait:'20',ment:'15'},
 notes:'Datter ønsker å delta på legemiddelgjennomgangen. Behandlingsmål: trygghet og livskvalitet.'}),
-Object.assign(blank(),{id:'eks2',code:'Eksempel 2: korttid etter hoftebrudd (oppdiktet)',alder:'84',kjonn:'M',vekt:'64',hoyde:'176',cfs:'6',bo:'Sykehjem korttid',cave:'Ingen kjente',
+Object.assign(blank(),{id:'eks2',mode:'full',code:'Eksempel 2: korttid etter hoftebrudd, full kartlegging (oppdiktet)',alder:'84',kjonn:'M',vekt:'64',hoyde:'176',cfs:'6',bo:'Sykehjem korttid',cave:'Ingen kjente',
 adm:'Personalet gir alt',alk:'Lite/av og til',roy:'Tidligere',kogf:'Lett svikt',adl:'Trenger noe hjelp',
 lab:{kreat:'135',na:'134',k:'4.2',hb:'10.2',hba1c:'52',alb:'31',alat:'30',crp:'38',vitdv:'32',b12v:'250',labdato:'2026-12-15',rf:'20',spo2:'92',temp:'37.6',bts:'112',btd:'64',puls:'88',spskala:'1',o2:'0',acvpu:'C'},
 dx:['op','kols','dm','ht','bph','ckd','smerte','fall','sovn'],dxFree:'Operert for lårhalsbrudd venstre side 08.12. Delirium under sykehusoppholdet.',
 meds:mk([['Oksykodon','OxyContin 10 mg x 2'],['Oksykodon','OxyNorm 5 mg ved behov',1],['Paracetamol','1 g x 4'],['Enoksaparin','Klexane 40 mg x 1','','Tromboseprofylakse etter hoftekirurgi, til 05.01.'],['Metformin','1000 mg x 2'],['Glimepirid','2 mg x 1'],['Amlodipin','10 mg x 1'],['Losartan','50 mg x 1'],['Furosemid','40 mg x 1'],['Tamsulosin','0,4 mg x 1'],['Tiotropium','Spiriva 1 inh x 1'],['Budesonid/formoterol','Symbicort 2 inh x 2'],['Zopiklon','7,5 mg kveld'],['Haloperidol','0,5 mg ved behov (uro)',1],['Omeprazol','20 mg x 1']],'k'),
 sym:['forv','tretthet','obst','svim','matlyst','orto'],symFree:'Kom fra sykehus i går. Svingende våkenhet og forvirring, særlig kveld. Spiser lite, drikker lite. Ingen avføring på 4 dager. Svimmel ved mobilisering.',
 showPrev:true,prev:{kreat:'92',hb:'13.1',na:'138',crp:'4',dato:'2026-11-20'},prep:{0:true,3:true},mfs:{hist:'25',dx2:'15',aid:'15',iv:'0',gait:'20',ment:'15'},
-notes:'Mål: tilbake til egen bolig med hjemmetjeneste. Furosemid, zopiklon og omeprazol startet på sykehus – epikrisen sier ikke hvorfor.'})];
+notes:'Mål: tilbake til egen bolig med hjemmetjeneste. Furosemid, zopiklon og omeprazol startet på sykehus – epikrisen sier ikke hvorfor.'}),
+Object.assign(blank(),{id:'eks3',mode:'ind',code:'Eksempel 3: legemidler mot diagnoser (oppdiktet)',alder:'79',kjonn:'K',vekt:'72',hoyde:'164',cfs:'4',bo:'Hjemmetjeneste',cave:'Ingen kjente',
+adm:'Dosett fylt av hjemmetjenesten',alk:'Lite/av og til',roy:'Nei',kogf:'Normal',adl:'Selvhjulpen',
+lab:{kreat:'84',na:'139',k:'4.1',hb:'12.8',hba1c:'49',labdato:'2026-12-10'},
+dx:['ht','dm','af','op','gerd','hypot','smerte'],dxFree:'Ny i hjemmetjenesten. Legemiddellisten er satt sammen fra fastlege, sykehusepikrise fra 2023 og det pasienten har i skapet.',
+meds:mk([['Amlodipin','5 mg x 1'],['Hydroklortiazid','25 mg x 1'],['Metformin','500 mg x 2'],['Levotyroksin','75 mikrog x 1'],['Esomeprazol','40 mg x 1','','Startet ved magesår 2021'],['Atorvastatin','20 mg x 1'],['Allopurinol','100 mg x 1'],['Sertralin','50 mg x 1'],['Kinin','100 mg kveld'],['Ibuprofen','400 mg ved behov',1],['Paracetamol','1 g ved behov',1]],'i'),
+sym:['svim'],symFree:'Pasienten vet ikke hvorfor hun bruker allopurinol, sertralin og atorvastatin. Har aldri hatt gikt. Atrieflimmer oppdaget på sykehus 2023, men bruker ingen blodfortynnende.',
+notes:'Spørsmål til lege: hvilke legemidler har fortsatt en diagnose å virke på, og hvilke diagnoser mangler behandling?'}),
+Object.assign(blank(),{id:'eks4',mode:'frail',code:'Eksempel 4: skrøpelighet og avmedisinering (oppdiktet)',alder:'91',kjonn:'M',vekt:'58',hoyde:'172',cfs:'7',bo:'Sykehjem langtid',cave:'Ingen kjente',
+adm:'Personalet gir alt',alk:'Ingen',roy:'Tidligere',kogf:'Moderat/alvorlig svikt',adl:'Avhengig av hjelp',
+lab:{kreat:'112',na:'136',k:'4.4',hb:'11.6',hba1c:'45',alb:'34',labdato:'2026-12-12',bts:'102',btd:'58',puls:'56'},
+dx:['demens','ht','lip','dm','ihd','op','smerte','fall','sovn','blaere'],dxFree:'Alzheimers demens, økende hjelpebehov siste halvår. Spiser mindre, vekttap 5 kg siste år.',
+meds:mk([['Acetylsalisylsyre','75 mg x 1'],['Atorvastatin','40 mg x 1'],['Amlodipin','10 mg x 1'],['Ramipril','5 mg x 1'],['Metoprolol','50 mg x 1'],['Metformin','1000 mg x 2'],['Glimepirid','2 mg x 1'],['Alendronat','70 mg x 1 per uke'],['Kalsium + vitamin D','1 tabl x 2'],['Donepezil','10 mg x 1'],['Oksazepam','10 mg kveld'],['Tolterodin','2 mg x 2'],['Mirtazapin','15 mg kveld'],['Esomeprazol','20 mg x 1']],'f'),
+sym:['svim','fall','matlyst','svelg','tretthet'],symFree:'Svimmel når han reiser seg. Har problemer med å svelge store tabletter. Sover mye på dagtid.',
+fr:{term:'n',pers:'j',end:'n',gang:'14',fr_vekt:true,fr_utm:true,fr_akt:true},mfs:{hist:'25',dx2:'15',aid:'15',iv:'0',gait:'20',ment:'15'},
+notes:'Behandlingsmål: komfort og funksjon, ikke forebygging på lang sikt. Sønnen er informert og ønsker færre tabletter.'})];
 const sample=()=>SAMPLES()[0];
 let DB;try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!DB||!DB.cases||!DB.cases.length)DB={cur:'eks',cases:SAMPLES(),ex:5};
-if((DB.ex||1)<5){const sm=SAMPLES();DB.cases=DB.cases.filter(c=>c.id!=='eks'&&c.id!=='eks2');DB.cases.unshift(...sm);DB.ex=5;if(!DB.cases.some(c=>c.id===DB.cur))DB.cur='eks'}
+if(!DB||!DB.cases||!DB.cases.length)DB={cur:'eks',cases:SAMPLES(),ex:6};
+if((DB.ex||1)<6){const sm=SAMPLES();DB.cases=DB.cases.filter(c=>!/^eks\d?$/.test(c.id));DB.cases.unshift(...sm);DB.ex=6;if(!DB.cases.some(c=>c.id===DB.cur))DB.cur='eks'}
 {const sm=SAMPLES();sm.slice().reverse().forEach(x=>{if(!DB.cases.some(c=>c.id===x.id))DB.cases.unshift(x)})}
-const isEx=c=>c&&(c.id==='eks'||c.id==='eks2');
+const isEx=c=>c&&/^eks\d?$/.test(c.id);
 let S=DB.cases.find(c=>c.id===DB.cur)||DB.cases[0];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
 
@@ -937,7 +950,7 @@ const seen={},MG=MODEG[S.mode||'full'];return{C,meds,acb,IX,PRN,F:F.filter(f=>se
 const srcLinks=a=>a.map(k=>SRC[k]?`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`:'').filter(Boolean).join(' · ');
 const LV=['','t1','t2','t3'],LN=['Generelt','Info','Bør vurderes','Rødt flagg'];
 
-function applyMode(){const md=S.mode||'full';document.querySelectorAll('input[name=mode]').forEach(r=>{r.checked=r.value===md;r.parentNode.classList.toggle('on',r.checked)});document.querySelectorAll('section[data-modes]').forEach(s=>s.hidden=!s.dataset.modes.split(' ').includes(md));$('frail').open=md==='frail'||$('frail').open&&md!=='ind';$('frail').hidden=md==='ind';const showB=md==='full';$('tab-b').hidden=!showB;if(!showB&&$('tab-b').getAttribute('aria-selected')==='true')$('tab-f').click();}
+function applyMode(){const md=S.mode||'full';$('mode').value=md;$('modedesc').textContent=MODED[md];document.querySelectorAll('section[data-modes]').forEach(s=>s.hidden=!s.dataset.modes.split(' ').includes(md));$('frail').open=md==='frail'||$('frail').open&&md!=='ind';$('frail').hidden=md==='ind';const showB=md==='full';$('tab-b').hidden=!showB;if(!showB&&$('tab-b').getAttribute('aria-selected')==='true')$('tab-f').click();}
 function renderForm(){
 applyMode();
 $('delcase').hidden=isEx(S);
@@ -1048,7 +1061,7 @@ else if(t.dataset.prev){S.prev=S.prev||{};S.prev[t.dataset.prev]=t.value}
 else if(t.dataset.mf&&t.dataset.mf!=='behov'){const m=S.meds.find(x=>x.id===t.closest('.med').dataset.id);m[t.dataset.mf]=t.value}
 else return;all()});
 $('form').addEventListener('change',e=>{const t=e.target;
-if(t.name==='mode'){S.mode=t.value;applyMode();all();return}
+if(t.id==='mode'){S.mode=t.value;applyMode();all();return}
 if(t.dataset.dx){S.dx=t.checked?[...S.dx,t.dataset.dx]:S.dx.filter(x=>x!==t.dataset.dx);t.parentNode.classList.toggle('on',t.checked)}
 else if(t.dataset.sym){S.sym=t.checked?[...S.sym,t.dataset.sym]:S.sym.filter(x=>x!==t.dataset.sym);t.parentNode.classList.toggle('on',t.checked)}
 else if(t.dataset.prep!=null)S.prep[t.dataset.prep]=t.checked;
@@ -1079,7 +1092,7 @@ try{await navigator.clipboard.writeText(lines.join('\n'));$('copied').textConten
 $('case').addEventListener('change',e=>{S=DB.cases.find(c=>c.id===e.target.value);DB.cur=S.id;renderForm();all()});
 $('newcase').addEventListener('click',()=>{S=blank();DB.cases.push(S);DB.cur=S.id;renderForm();all();$('code').focus()});
 $('showprev').addEventListener('change',e=>{S.showPrev=e.target.checked;renderForm();all()});
-$('loadex').addEventListener('click',()=>{const sm=SAMPLES();DB.cases=DB.cases.filter(c=>c.id!=='eks'&&c.id!=='eks2');DB.cases.unshift(...sm);S=sm[0];DB.cur=S.id;save();renderForm();all()});
+$('loadex').addEventListener('click',()=>{const sm=SAMPLES();DB.cases=DB.cases.filter(c=>!isEx(c));DB.cases.unshift(...sm);S=DB.cases.find(c=>c.id===S.id)||sm[0];DB.cur=S.id;save();renderForm();all()});
 let delArm=0;$('delcase').addEventListener('click',e=>{if(isEx(S))return;if(!delArm){delArm=1;e.target.textContent='Trykk igjen for å slette';setTimeout(()=>{delArm=0;e.target.textContent='Slett denne'},3000);return}
 delArm=0;e.target.textContent='Slett denne';DB.cases=DB.cases.filter(c=>c!==S);if(!DB.cases.length)DB.cases.push(blank());S=DB.cases[0];DB.cur=S.id;save();renderForm();all()});
 
