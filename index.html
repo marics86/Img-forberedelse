@@ -99,7 +99,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <select id="case" style="max-width:240px"></select>
 <button class="sm" id="newcase">Ny pasient</button>
 <button class="sm" id="delcase">Slett denne</button>
-<button class="sm" id="loadex">Hent eksempler</button>
+<button class="sm" id="loadex" title="Setter eksempelpasientene tilbake til slik de var">Tilbakestill eksempler</button>
 </div>
 </div></header>
 
@@ -200,7 +200,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v12.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v13.</p>
 </footer>
 
 <script>
@@ -425,6 +425,8 @@ const sample=()=>SAMPLES()[0];
 let DB;try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!DB||!DB.cases||!DB.cases.length)DB={cur:'eks',cases:SAMPLES(),ex:5};
 if((DB.ex||1)<5){const sm=SAMPLES();DB.cases=DB.cases.filter(c=>c.id!=='eks'&&c.id!=='eks2');DB.cases.unshift(...sm);DB.ex=5;if(!DB.cases.some(c=>c.id===DB.cur))DB.cur='eks'}
+{const sm=SAMPLES();sm.slice().reverse().forEach(x=>{if(!DB.cases.some(c=>c.id===x.id))DB.cases.unshift(x)})}
+const isEx=c=>c&&(c.id==='eks'||c.id==='eks2');
 let S=DB.cases.find(c=>c.id===DB.cur)||DB.cases[0];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
 
@@ -805,6 +807,7 @@ const srcLinks=a=>a.map(k=>SRC[k]?`<a href="${SRC[k][1]}" target="_blank" rel="n
 const LV=['','t1','t2','t3'],LN=['Generelt','Info','Bør vurderes','Rødt flagg'];
 
 function renderForm(){
+$('delcase').hidden=isEx(S);
 document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el.dataset.k]??''});
 $('labs').innerHTML=LABS.map(([k,t,u])=>`<div><label for="lab-${k}">${t}${u?' <span style="font-weight:400">('+u+')</span>':''}</label><input id="lab-${k}" data-lab="${k}" ${k==='labdato'?'type="date"':'inputmode="decimal"'} value="${esc(S.lab[k]??'')}">${S.showPrev&&CV[k]?`<input aria-label="Forrige ${t}" placeholder="Forrige" data-prev="${k}" inputmode="decimal" value="${esc((S.prev||{})[k]??'')}" style="margin-top:4px;min-height:36px;font-size:15px"><span class="note" id="chg-${k}"></span>`:''}</div>`).join('')+(S.showPrev?`<div><label for="prevdato">Dato forrige prøver</label><input id="prevdato" type="date" data-prev="dato" value="${esc((S.prev||{}).dato??'')}"></div>`:'');
 $('showprev').checked=!!S.showPrev;
@@ -938,8 +941,8 @@ $('case').addEventListener('change',e=>{S=DB.cases.find(c=>c.id===e.target.value
 $('newcase').addEventListener('click',()=>{S=blank();DB.cases.push(S);DB.cur=S.id;renderForm();all();$('code').focus()});
 $('showprev').addEventListener('change',e=>{S.showPrev=e.target.checked;renderForm();all()});
 $('loadex').addEventListener('click',()=>{const sm=SAMPLES();DB.cases=DB.cases.filter(c=>c.id!=='eks'&&c.id!=='eks2');DB.cases.unshift(...sm);S=sm[0];DB.cur=S.id;save();renderForm();all()});
-let delArm=0;$('delcase').addEventListener('click',e=>{if(!delArm){delArm=1;e.target.textContent='Trykk igjen for å slette';setTimeout(()=>{delArm=0;e.target.textContent='Slett denne'},3000);return}
-delArm=0;e.target.textContent='Slett denne';DB.cases=DB.cases.filter(c=>c!==S);if(!DB.cases.length)DB.cases.push(blank());S=DB.cases[0];DB.cur=S.id;renderForm();all()});
+let delArm=0;$('delcase').addEventListener('click',e=>{if(isEx(S))return;if(!delArm){delArm=1;e.target.textContent='Trykk igjen for å slette';setTimeout(()=>{delArm=0;e.target.textContent='Slett denne'},3000);return}
+delArm=0;e.target.textContent='Slett denne';DB.cases=DB.cases.filter(c=>c!==S);if(!DB.cases.length)DB.cases.push(blank());S=DB.cases[0];DB.cur=S.id;save();renderForm();all()});
 
 /* ---------- Claude ---------- */
 let AI=null,WS=false;
