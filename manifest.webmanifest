@@ -1,6 +1,6 @@
 {
-  "name": "Forberedelse til legemiddelgjennomgang",
-  "short_name": "LMG-forberedelse",
+  "name": "Forberedelse til legevisitt",
+  "short_name": "Legevisitt",
   "description": "Hjelpemiddel for sykepleiere ved legemiddelsamstemming og forberedelse til legemiddelgjennomgang hos eldre og skrøpelige.",
   "lang": "no",
   "start_url": "./index.html",

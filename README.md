@@ -1,4 +1,4 @@
-# Forberedelse til legemiddelgjennomgang
+# Forberedelse til legevisitt
 
 Hjelpemiddel for sykepleiere ved legemiddelsamstemming og forberedelse til legemiddelgjennomgang hos eldre og skrøpelige pasienter.
 

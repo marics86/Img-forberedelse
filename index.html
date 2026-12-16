@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Forberedelse til legemiddelgjennomgang</title>
-<meta name="claude:search" content="Et arbeidsverktøy for sykepleiere som forbereder legemiddelsamstemming og legemiddelgjennomgang for eldre og skrøpelige pasienter. Man legger inn anonym pasientinfo, blodprøver, diagnoser, legemidler og observasjoner, og får røde flagg, indikasjonssjekk, nyredosering, antikolinerg belastning, fallrisikoskår (Morse), NEWS2, STOPP/START, interaksjonsanalyse, en liste med problemstillinger til legevisitt og et forslag til sykepleiejournal.">
+<title>Forberedelse til legevisitt</title>
+<meta name="claude:search" content="Et arbeidsverktøy for sykepleiere som forbereder legevisitt, legemiddelsamstemming og legemiddelgjennomgang for eldre og skrøpelige pasienter. Man legger inn anonym pasientinfo, blodprøver, diagnoser, legemidler og observasjoner, og får røde flagg, indikasjonssjekk, nyredosering, antikolinerg belastning, fallrisikoskår (Morse), NEWS2, STOPP/START, interaksjonsanalyse, en liste med problemstillinger til legevisitt og et forslag til sykepleiejournal.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#12355b">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="LMG-forberedelse">
+<meta name="apple-mobile-web-app-title" content="Legevisitt">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -92,7 +92,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 </head>
 <body>
 <header><div class="in">
-<h1>Forberedelse til legemiddelgjennomgang</h1>
+<h1>Forberedelse til legevisitt</h1>
 <p>For sykepleiere: legg inn pasientens data, så får du røde flagg og forslag til hva som bør tas opp på legevisitt. Bruk bare en anonym kode, aldri navn eller fødselsnummer.</p>
 <div class="bar">
 <label for="case" style="color:#fff">Pasient</label>
@@ -200,7 +200,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v11.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v12.</p>
 </footer>
 
 <script>
@@ -859,7 +859,7 @@ const labs=LABS.filter(([k])=>k!=='labdato'&&S.lab[k]).map(([k,t,u])=>`${t} ${S.
 const r3=F.filter(f=>f.lvl===3&&f.cat!=='Interaksjon'),r2=F.filter(f=>f.lvl===2&&f.cat!=='Interaksjon'&&f.cat!=='Behovsmedisin'),rr=r3.concat(r2);
 const vis=F.filter(f=>f.q&&f.lvl>0&&!S.excl[f.id]);
 const L=[];
-L.push('Forberedelse til legemiddelgjennomgang'+(S.lab.labdato?` (blodprøver ${S.lab.labdato})`:''));
+L.push('Forberedelse til legevisitt – legemiddelgjennomgang'+(S.lab.labdato?` (blodprøver ${S.lab.labdato})`:''));
 L.push('');
 L.push(`Bakgrunn: ${S.alder?S.alder+' år':'Alder ikke oppgitt'}${S.kjonn?', '+(S.kjonn==='K'?'kvinne':'mann'):''}${S.vekt?', '+S.vekt+' kg':''}${S.cfs?', CFS '+S.cfs:''}${S.bo?', '+S.bo.toLowerCase():''}. Diagnoser: ${S.dx.map(k=>DXN[k]).concat(S.dxFree?[S.dxFree]:[]).join(', ')||'ikke registrert'}.${S.cave?' CAVE: '+S.cave+'.':''}${[S.hoyde&&S.vekt?'BMI '+(num(S.vekt)/Math.pow(num(S.hoyde)/100,2)).toFixed(1).replace('.',','):'',S.kogf?'kognitiv funksjon: '+S.kogf.toLowerCase():'',S.adl?'ADL: '+S.adl.toLowerCase():'',S.adm?'legemidler: '+S.adm.toLowerCase():'',S.alk?'alkohol: '+S.alk.toLowerCase():'',S.roy?'røyk: '+S.roy.toLowerCase():''].filter(Boolean).map((x,i)=>i?x:' '+x[0].toUpperCase()+x.slice(1)).join(', ')}${S.kogf||S.adl||S.adm||S.alk||S.roy||S.hoyde?'.':''}`);
 L.push('');
@@ -928,7 +928,7 @@ $('medlist').innerHTML=D.flatMap(d=>[d.n].concat(d.b.split(',').map(x=>x.trim().
 $('pv').addEventListener('change',e=>{const id=e.target.dataset.vis;if(id){if(e.target.checked)delete S.excl[id];else S.excl[id]=1;save()}});
 $('pv').addEventListener('input',e=>{if(e.target.id==='notes'){S.notes=e.target.value;save()}});
 $('pv').addEventListener('click',async e=>{if(e.target.id!=='copy')return;const R=analyze(),C=R.C;
-const lines=['Forberedelse til legemiddelgjennomgang',`${S.alder||'?'} år, ${S.kjonn==='K'?'kvinne':S.kjonn==='M'?'mann':'?'}, ${S.vekt||'?'} kg${S.cfs?', CFS '+S.cfs:''}`,
+const lines=['Forberedelse til legevisitt – legemiddelgjennomgang',`${S.alder||'?'} år, ${S.kjonn==='K'?'kvinne':S.kjonn==='M'?'mann':'?'}, ${S.vekt||'?'} kg${S.cfs?', CFS '+S.cfs:''}`,
 C.nyre!=null?`${C.src} ${C.nyre} mL/min. ACB-skår ${R.acb}.`:`ACB-skår ${R.acb}.`,'Diagnoser: '+(S.dx.map(k=>DXN[k]).concat(S.dxFree?[S.dxFree]:[]).join(', ')||'–'),
 'Legemidler: '+S.meds.map(m=>(m.key||m.name)+(m.dose?' '+m.dose:'')+(m.behov?' (behov)':'')).join('; '),'','Problemstillinger:'];
 R.F.filter(f=>f.q&&!S.excl[f.id]).forEach((f,i)=>lines.push(`${i+1}. ${f.q}${f.lvl>0?' ['+f.t+']':''}`));
