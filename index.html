@@ -50,6 +50,17 @@ button.sm{min-height:36px;padding:4px 10px;font-size:14px}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;user-select:none;min-height:36px;background:var(--bg)}
 .chip input{width:auto;min-height:0;margin:0}
 .chip.on{background:var(--band);color:#fff;border-color:var(--band)}
+.modes{border:2px solid var(--band)}
+.modegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px}
+.mode{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--card);font-weight:400}
+.mode input{width:auto;min-height:0;margin:0 0 2px;align-self:flex-start}
+.mode b{font-size:15px}.mode span{font-size:13px;color:var(--mut)}
+.mode.on{border-color:var(--band);box-shadow:inset 0 0 0 2px var(--band)}
+.grp{margin:16px 0 6px;font-size:16px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.grp small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.lmk{margin-top:6px;font-size:14px}.lmk summary{cursor:pointer;color:var(--acc)}
+.lmk dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}.lmk dt{font-weight:600}.lmk dd{margin:0}
+.lmk .lmn{grid-column:1/-1;margin-top:6px;font-weight:700}
 .frail{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card)}
 .frail>summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
 .frail h3{font-size:16px;margin:14px 0 6px}
@@ -114,7 +125,15 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 
 <main>
 <div id="form">
-<section>
+<section class="modes">
+<h2>Hva vil du gjøre?</h2>
+<div class="modegrid" role="radiogroup" aria-label="Velg type gjennomgang">
+<label class="mode"><input type="radio" name="mode" value="ind"><b>Legemidler mot diagnoser</b><span>Har hvert legemiddel en diagnose det skal virke på? Er det diagnoser uten behandling, eller legemidler som passer dårlig med en sykdom?</span></label>
+<label class="mode"><input type="radio" name="mode" value="frail"><b>Skrøpelighet og avmedisinering</b><span>Skrøpelighet, alder, diagnoser og legemidler sett under ett. Gir forslag til hva som kan seponeres, reduseres eller byttes.</span></label>
+<label class="mode"><input type="radio" name="mode" value="full"><b>Full kartlegging</b><span>Alt: blodprøver, NEWS2, fallrisiko, interaksjoner, samstemming, behovsmedisin og journalnotat.</span></label>
+</div>
+</section>
+<section data-modes="ind frail full">
 <h2>Pasient</h2>
 <div class="grid">
 <div><label for="code">Anonym kode</label><input id="code" data-k="code" placeholder="f.eks. Rom 123"></div>
@@ -201,7 +220,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <div style="margin-top:10px"><label for="cave">CAVE / kjente legemiddelreaksjoner</label><input id="cave" data-k="cave"></div>
 </section>
 
-<section>
+<section data-modes="frail full">
 <h2>Blodprøver og målinger</h2>
 <div class="grid" id="labs"></div>
 <label class="chip" style="margin-top:10px;width:fit-content"><input type="checkbox" id="showprev">Sammenlign med forrige prøvesvar (sikker endring)</label>
@@ -213,13 +232,13 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <p class="note">Kreatininclearance regnes med Cockcroft-Gault når vekt er lagt inn, eGFR med CKD-EPI 2021. Nyredosering i Felleskatalogen bruker ofte clearance, så den brukes når den finnes.</p>
 </section>
 
-<section>
+<section data-modes="ind frail full">
 <h2>Diagnoser</h2>
 <div class="chips" id="dx"></div>
 <div style="margin-top:10px"><label for="dxfree">Andre diagnoser (fritekst)</label><input id="dxfree" data-k="dxFree"></div>
 </section>
 
-<section>
+<section data-modes="ind frail full">
 <h2>Legemidler i bruk</h2>
 <p class="note">Skriv virkestoff eller produktnavn. Kjente legemidler gjenkjennes automatisk; ukjente kan slås opp i Felleskatalogen<span class="ai-only hide"> eller med Claude</span>.</p>
 <div class="add"><input id="medin" list="medlist" placeholder="f.eks. Eliquis, sertralin, Paralgin forte" autocomplete="off"><button class="pri" id="medadd">Legg til</button></div>
@@ -227,21 +246,21 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <div id="meds" style="margin-top:12px"></div>
 </section>
 
-<section>
+<section data-modes="frail full">
 <h2>Sykepleiers observasjoner</h2>
 <p class="note">Funksjonssvikt som tretthet, kognitiv svikt, delir, svimmelhet, fall og ernæringssvikt kan skyldes legemidler.</p>
 <div class="chips" id="sym"></div>
 <div style="margin-top:10px"><label for="symfree">Andre observasjoner</label><textarea id="symfree" data-k="symFree"></textarea></div>
 </section>
 
-<section>
+<section data-modes="frail full">
 <h2>Fallrisiko</h2>
 <p class="note">Morse Fall Scale. 0–24 lav, 25–44 moderat, 45 eller mer høy risiko. Svarene foreslås ut fra det som er lagt inn, men du velger selv.</p>
 <div class="grid" id="mfs"></div>
 <div class="calc" id="mfsres"></div>
 </section>
 
-<section>
+<section data-modes="full">
 <h2>Legemiddelsamstemming</h2>
 <div class="prep" id="prep"></div>
 </section>
@@ -275,7 +294,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v15.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v16.</p>
 </footer>
 
 <script>
@@ -479,6 +498,22 @@ $('fr-cfsres').innerHTML=r.cfs?`<span class="pill">Foreslått <b>CFS ${r.cfs}</b
 $('fr-gangres').innerHTML=r.ms!=null?`<span class="pill">Ganghastighet <b>${r.ms.toFixed(2).replace('.',',')} m/s</b> · ${r.slow?'langsom':'ikke langsom'}</span>`:'';
 const gc=document.querySelector('[data-frc="gang"]');if(gc&&r.slow){gc.checked=true;gc.parentNode.classList.add('on')}
 $('fr-friedres').innerHTML=r.fany?`<span class="pill"><b>${r.fc} av 5</b> kriterier · ${r.fcat}</span><span class="note">0 = robust, 1–2 = pre-skrøpelig, 3 eller flere = skrøpelig.</span>`:''}
+const GRP=[
+['ind','Indikasjon og diagnoser','Har legemidlene en diagnose å virke på, og får diagnosene behandling?',['Indikasjon','Mangler behandling','Ubehandlet?','START','Ukjent legemiddel','Avvikende bruk','Dobbeltforskrivning']],
+['sykd','Legemiddel og sykdom','Legemidler som kan forverre en sykdom pasienten har, eller gi symptomer som ligner ny sykdom.',['Legemiddel og sykdom','Bivirkning?','Forskrivningskaskade?']],
+['avm','Skrøpelighet og avmedisinering','Legemidler med liten nytte eller høy risiko hos eldre og skrøpelige (STOPP, STOPPFrail, antikolinerg belastning, polyfarmasi).',['STOPPFrail','STOPP','Skrøpelighet','Skrøpelig','Polyfarmasi','Bør unngås >65 år','Bør unngås','Risikolegemiddel','Antikolinerg belastning']],
+['fall','Fallrisiko','Legemidler som øker risikoen for fall, sett sammen med fallrisikoskåren.',['Fallrisiko']],
+['dose','Nyrefunksjon og dosering','Dose tilpasset nyrefunksjon, vekt og alder, og riktig legemiddelform.',['Nyrefunksjon','Dosering','Legemiddelform']],
+['int','Interaksjoner','Legemidler som påvirker hverandre.',['Interaksjon']],
+['lab','Blodprøver og målinger','Prøvesvar og målinger som kan skyldes eller påvirkes av legemidler.',['Blodprøver','NEWS2','Observasjon']],
+['prn','Behovsmedisin','Forslag til behovsmedisin ut fra legemidler og symptomer.',['Behovsmedisin']],
+['gen','Generelt','',['Generelt']]];
+const MODEG={ind:['ind','sykd','gen'],frail:['avm','ind','sykd','fall','dose','int','gen'],full:GRP.map(g=>g[0])};
+const MODEN={ind:'Legemidler mot diagnoser',frail:'Skrøpelighet og avmedisinering',full:'Full kartlegging'};
+const catGrp=c=>(GRP.find(g=>g[3].includes(c))||GRP[GRP.length-1])[0];
+const EFF={asa:'Forebygge nytt hjerteinfarkt eller hjerneslag',plt:'Forebygge blodpropp etter hjerteinfarkt, stent eller hjerneslag',warf:'Forebygge hjerneslag ved atrieflimmer og behandle/forebygge blodpropp',doak:'Forebygge hjerneslag ved atrieflimmer og behandle/forebygge blodpropp',lmwh:'Forebygge eller behandle blodpropp',acei:'Senke blodtrykket, beskytte hjerte og nyrer, bedre hjertesvikt',arb:'Senke blodtrykket, beskytte hjerte og nyrer, bedre hjertesvikt',arni:'Bedre hjertesvikt og redusere innleggelser',ccb:'Senke blodtrykket, lindre angina',ccbnd:'Senke pulsen ved atrieflimmer, lindre angina',bb:'Senke pulsen, lindre angina, bedre hjertesvikt',loop:'Fjerne væske (ødem, tung pust) ved hjertesvikt',tiaz:'Senke blodtrykket',mra:'Bedre hjertesvikt, fjerne væske',dig:'Senke pulsen ved atrieflimmer, lindre hjertesvikt',nitr:'Forebygge og lindre angina',statin:'Forebygge hjerteinfarkt og hjerneslag (effekt etter 1–2 år)',ezet:'Senke kolesterol',sglt2:'Bedre hjertesvikt, beskytte nyrene, senke blodsukker',amio:'Holde normal hjerterytme',alfa:'Senke blodtrykket',alfau:'Lette vannlating ved forstørret prostata',ari:'Krympe prostata, lette vannlating',met:'Senke blodsukker',su:'Senke blodsukker',ins:'Senke blodsukker',dpp4:'Senke blodsukker',glp1:'Senke blodsukker og vekt',ppi:'Hele og forebygge magesår, lindre refluks, beskytte magen ved NSAID/ASA',laxo:'Myk avføring, forebygge forstoppelse',laxs:'Sette i gang tarmen ved forstoppelse',mcp:'Lindre kvalme',lop:'Stoppe diaré',para:'Lindre smerte og senke feber',nsaid:'Lindre smerte og betennelse',opiw:'Lindre moderat smerte',opi:'Lindre sterk smerte',gaba:'Lindre nervesmerter',tca:'Lindre nervesmerter eller depresjon',ssri:'Bedre depresjon og angst',snri:'Bedre depresjon og nervesmerter',mirt:'Bedre depresjon, bedre søvn og matlyst',benzo:'Dempe angst og uro, bedre søvn (kortvarig)',z:'Bedre søvn (kortvarig)',mela:'Bedre innsovning',ap:'Dempe psykose eller alvorlig aggresjon',aph:'Dempe uro (frarådes hos eldre)',ah1:'Lindre kløe eller allergi',ah2:'Lindre allergi og kløe',che:'Bremse kognitiv svikt ved demens',mem:'Bremse kognitiv svikt ved moderat/alvorlig demens',ldopa:'Bedre bevegelse ved Parkinson',dopag:'Bedre bevegelse ved Parkinson, restless legs',aed:'Forebygge epileptiske anfall, lindre nervesmerter',cbz:'Forebygge epileptiske anfall, lindre nervesmerter',blaere:'Mindre vannlatingstrang og lekkasje',mirab:'Mindre vannlatingstrang og lekkasje',levo:'Erstatte manglende stoffskiftehormon',pred:'Dempe betennelse (f.eks. PMR, KOLS-forverring)',bisf:'Forebygge brudd ved benskjørhet',deno:'Forebygge brudd ved benskjørhet',cad:'Forebygge brudd, sikre kalsium og vitamin D',vitd:'Rette opp vitamin D-mangel, forebygge fall/brudd',iron:'Rette opp jernmangel og anemi',b12:'Rette opp B12-mangel',fol:'Rette opp folatmangel',saba:'Lindre tung pust akutt',lama:'Lette pusten og forebygge KOLS-forverring',ics:'Forebygge astma/KOLS-forverring og lette pusten',lt:'Forebygge astmaanfall',allo:'Forebygge giktanfall',kolk:'Behandle eller forebygge giktanfall',kcl:'Holde kalium normalt (ofte ved vanndrivende)',tmp:'Behandle urinveisinfeksjon',nitro:'Behandle urinveisinfeksjon',meten:'Forebygge gjentatte urinveisinfeksjoner',mtx:'Dempe leddgikt eller annen betennelsessykdom',lith:'Stabilisere stemningsleiet',eye:'Senke øyetrykket ved glaukom',kinin:'Lindre leggkramper (frarådes)'};
+function medsIn(f,meds){const s=(f.t+' '+(f.d||'')).toLowerCase();return meds.filter(m=>{const n=(m.d?m.d.n:m.name||'').toLowerCase();return n.length>2&&s.includes(n)})}
+function lmBox(ms){if(!ms.length)return'';return`<details class="lmk"><summary>Legemiddel: ${esc(ms.map(m=>m.d?m.d.n:m.name).join(', '))} – ønsket effekt og bivirkninger hos eldre</summary><dl>${ms.map(m=>{const g=m.g,ind=g?g.ind.filter(k=>S.dx.includes(k)).map(k=>DXN[k]||k):[];return`<div class="lmn">${esc(m.d?m.d.n:m.name)}${g?` <span class="note">(${esc(g.t)})</span>`:''}</div><dt>Ønsket effekt</dt><dd>${esc(m.gk&&EFF[m.gk]||m.ai&&m.ai.ind||'Ikke i regelsettet – sjekk Felleskatalogen')}</dd><dt>Indikasjon</dt><dd>${ind.length?esc(ind.join(', ')):m.ind?esc(m.ind)+' (fritekst)':'<b>Ingen registrert diagnose passer</b>'}</dd><dt>Bivirkninger hos eldre</dt><dd>${esc(g?g.bv:m.ai&&m.ai.bv||'Ukjent')}</dd>${m.acb?`<dt>Antikolinerg</dt><dd>ACB ${m.acb}</dd>`:''}`}).join('')}</dl></details>`}
 const SRC={
 cfs:['Clinical Frailty Scale (Legeforeningen)','https://www.legeforeningen.no/contentassets/21ef25cf569d44749573de21a8d6b043/cfs_norsk_horisontal_2021.pdf'],
 dmp:['DMP sjekkliste','https://www.dmp.no/globalassets/documents/bivirkninger-og-sikkerhet/rad-til-helsepersonell/legemiddelgjennomgang/sjekkliste-for-legemiddelgjennomgang.pdf'],
@@ -895,14 +930,16 @@ const gen=[['Behandlingsmål','Er behandlingsmålene avklart med pasient/pårør
 gen.forEach(([t,q])=>add(0,'Generelt',t,'',q,['dmp'],'gen:'+t));
 
 // fjern duplikater (samme id)
-const seen={};return{C,meds,acb,IX,PRN,F:F.filter(f=>seen[f.id]?false:(seen[f.id]=1)).sort((a,b)=>b.lvl-a.lvl)};
+const seen={},MG=MODEG[S.mode||'full'];return{C,meds,acb,IX,PRN,F:F.filter(f=>seen[f.id]?false:(seen[f.id]=1)).filter(f=>MG.includes(catGrp(f.cat))).sort((a,b)=>b.lvl-a.lvl)};
 }
 
 /* ---------- visning ---------- */
 const srcLinks=a=>a.map(k=>SRC[k]?`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`:'').filter(Boolean).join(' · ');
 const LV=['','t1','t2','t3'],LN=['Generelt','Info','Bør vurderes','Rødt flagg'];
 
+function applyMode(){const md=S.mode||'full';document.querySelectorAll('input[name=mode]').forEach(r=>{r.checked=r.value===md;r.parentNode.classList.toggle('on',r.checked)});document.querySelectorAll('section[data-modes]').forEach(s=>s.hidden=!s.dataset.modes.split(' ').includes(md));$('frail').open=md==='frail'||$('frail').open&&md!=='ind';$('frail').hidden=md==='ind';const showB=md==='full';$('tab-b').hidden=!showB;if(!showB&&$('tab-b').getAttribute('aria-selected')==='true')$('tab-f').click();}
 function renderForm(){
+applyMode();
 $('delcase').hidden=isEx(S);
 document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el.dataset.k]??''});
 $('labs').innerHTML=LABS.map(([k,t,u])=>`<div><label for="lab-${k}">${t}${u?' <span style="font-weight:400">('+u+')</span>':''}</label><input id="lab-${k}" data-lab="${k}" ${k==='labdato'?'type="date"':'inputmode="decimal"'} value="${esc(S.lab[k]??'')}">${S.showPrev&&CV[k]?`<input aria-label="Forrige ${t}" placeholder="Forrige" data-prev="${k}" inputmode="decimal" value="${esc((S.prev||{})[k]??'')}" style="margin-top:4px;min-height:36px;font-size:15px"><span class="note" id="chg-${k}"></span>`:''}</div>`).join('')+(S.showPrev?`<div><label for="prevdato">Dato forrige prøver</label><input id="prevdato" type="date" data-prev="dato" value="${esc((S.prev||{}).dato??'')}"></div>`:'');
@@ -927,7 +964,7 @@ const c3=F.filter(f=>f.lvl===3).length,c2=F.filter(f=>f.lvl===2).length;
 {const b=(num(S.vekt)&&num(S.hoyde))?num(S.vekt)/Math.pow(num(S.hoyde)/100,2):null;C.bmi=b}
 $('calc').innerHTML=[C.bmi?`<span class="pill">BMI <b>${C.bmi.toFixed(1).replace('.',',')}</b></span>`:'',C.crcl!=null?`<span class="pill">CrCl <b>${C.crcl}</b> mL/min</span>`:'',C.egfr!=null?`<span class="pill">eGFR <b>${C.egfr}</b></span>`:'',`<span class="pill">ACB-skår <b>${R.acb}</b></span>`,`<span class="pill">Faste <b>${S.meds.filter(m=>!m.behov).length}</b> · behov <b>${S.meds.filter(m=>m.behov).length}</b></span>`].join('');
 $('pf').innerHTML=`<div class="sum"><div class="r"><b>${c3}</b>Røde flagg</div><div class="a"><b>${c2}</b>Bør vurderes</div><div><b>${R.acb}</b>ACB-skår</div><div><b>${C.nyre??'–'}</b>${C.src||'Nyre'}</div></div>`+
-(F.length?F.map(f=>`<div class="f l${f.lvl}"><span class="tag ${LV[f.lvl]}">${LN[f.lvl]}</span> <span class="note">${esc(f.cat)}</span><b>${esc(f.t)}</b>${f.d?`<p>${esc(f.d)}</p>`:''}${f.src.length?`<div class="src">${srcLinks(f.src)}</div>`:''}</div>`).join(''):'<p class="note">Ingen funn ennå. Legg inn legemidler og diagnoser.</p>')+
+`<p class="note">Visning: <b>${MODEN[S.mode||'full']}</b>. Funnene er delt inn i kategorier. Trykk på «Legemiddel» under et funn for å se ønsket effekt og bivirkninger hos eldre.</p>`+(F.length?MODEG[S.mode||'full'].map(k=>GRP.find(g=>g[0]===k)).filter(g=>F.some(f=>catGrp(f.cat)===g[0])).map(g=>{const FF=F.filter(f=>catGrp(f.cat)===g[0]);return`<h3 class="grp">${g[1]} (${FF.length})${g[2]?`<small>${g[2]}</small>`:''}</h3>`+FF.map(f=>`<div class="f l${f.lvl}"><span class="tag ${LV[f.lvl]}">${LN[f.lvl]}</span> <span class="note">${esc(f.cat)}</span><b>${esc(f.t)}</b>${f.d?`<p>${esc(f.d)}</p>`:''}${lmBox(medsIn(f,R.meds))}${f.src.length?`<div class="src">${srcLinks(f.src)}</div>`:''}</div>`).join('')}).join(''):'<p class="note">Ingen funn ennå. Legg inn legemidler og diagnoser.</p>')+
 `<div class="ai hide" id="aibox"><b>Ekstra gjennomgang med Claude</b><p class="note" style="margin:4px 0 8px">Sender bare anonyme data (alder, kjønn, vekt, prøver, diagnoser, legemidler, observasjoner) – aldri kode eller fritekst-CAVE. Svaret kan inneholde feil og må kontrolleres.</p><button class="pri" id="aigo">Be Claude se etter mer</button><div id="aiout" style="margin-top:8px"></div></div>`;
 const V=R.F.filter(f=>f.q);
 $('pv').innerHTML=`<p class="note">Kryss av for det du vil ta opp. Røde flagg står først. Kopier listen og lim inn i journal eller notat.</p><ol class="vis">${V.map(f=>`<li><label><input type="checkbox" data-vis="${esc(f.id)}"${S.excl[f.id]?'':' checked'}><span>${f.lvl===3?'<span class="tag t3">Rødt</span> ':f.lvl===2?'<span class="tag t2">Vurder</span> ':''}${esc(f.q)}${f.lvl>0?` <span class="note">(${esc(f.t)})</span>`:''}</span></label></li>`).join('')}</ol>
@@ -1011,6 +1048,7 @@ else if(t.dataset.prev){S.prev=S.prev||{};S.prev[t.dataset.prev]=t.value}
 else if(t.dataset.mf&&t.dataset.mf!=='behov'){const m=S.meds.find(x=>x.id===t.closest('.med').dataset.id);m[t.dataset.mf]=t.value}
 else return;all()});
 $('form').addEventListener('change',e=>{const t=e.target;
+if(t.name==='mode'){S.mode=t.value;applyMode();all();return}
 if(t.dataset.dx){S.dx=t.checked?[...S.dx,t.dataset.dx]:S.dx.filter(x=>x!==t.dataset.dx);t.parentNode.classList.toggle('on',t.checked)}
 else if(t.dataset.sym){S.sym=t.checked?[...S.sym,t.dataset.sym]:S.sym.filter(x=>x!==t.dataset.sym);t.parentNode.classList.toggle('on',t.checked)}
 else if(t.dataset.prep!=null)S.prep[t.dataset.prep]=t.checked;
