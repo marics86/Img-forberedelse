@@ -177,10 +177,12 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <button role="tab" id="tab-f" aria-selected="true">Funn</button>
 <button role="tab" id="tab-v" aria-selected="false">Til legevisitt</button>
 <button role="tab" id="tab-m" aria-selected="false">Per legemiddel</button>
+<button role="tab" id="tab-b" aria-selected="false">Behovsmedisin</button>
 </div>
 <div id="pf"></div>
 <div id="pv" class="hide"></div>
 <div id="pm" class="hide"></div>
+<div id="pb" class="hide"></div>
 </div>
 <section id="journal" style="grid-column:1/-1;margin:0">
 <h2>Forslag til sykepleiejournal</h2>
@@ -198,7 +200,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v10.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v11.</p>
 </footer>
 
 <script>
@@ -408,7 +410,7 @@ adm:'Personalet gir alt',alk:'Ingen',roy:'Tidligere',kogf:'Moderat/alvorlig svik
 lab:{kreat:'118',na:'131',k:'5.3',hb:'10.9',alb:'33',alat:'22',tsh:'2.1',probnp:'2400',b12v:'180',vitdv:'38',crp:'6',labdato:'2026-12-14',rf:'18',spo2:'95',temp:'36.8',bts:'108',btd:'62',puls:'58',spskala:'1',o2:'0',acvpu:'A'},
 dx:['af','hs','ht','demens','op','smerte','fall','blaere'],dxFree:'Tidligere hoftebrudd høyre side (2024)',
 meds:mk([['Apiksaban','5 mg x 2'],['Acetylsalisylsyre','75 mg x 1'],['Furosemid','40 mg x 1'],['Ramipril','5 mg x 1'],['Spironolakton','25 mg x 1'],['Metoprolol','50 mg x 1'],['Sertralin','50 mg x 1','','Depresjon (startet 2022)'],['Zopiklon','3,75 mg kveld'],['Kodein + paracetamol','2 tabl ved behov',1],['Tolterodin','2 mg x 2'],['Pantoprazol','40 mg x 1'],['Donepezil','10 mg x 1'],['Paracetamol','1 g ved behov, maks x 3',1]],'m'),
-sym:['svim','obst','forv','fall','munn','tretthet'],symFree:'To fall siste måned, begge på natt ved toalettbesøk. Mer forvirret om ettermiddagen. Avføring hver 4. dag.',
+sym:['svim','obst','forv','fall','munn','tretthet','uro'],symFree:'To fall siste måned, begge på natt ved toalettbesøk. Mer forvirret og urolig om ettermiddagen, vandrer i gangen. Avføring hver 4. dag.',
 showPrev:true,prev:{kreat:'96',na:'136',hb:'11.9',probnp:'1500',k:'4.6',dato:'2026-09-10'},prep:{0:true,1:true,3:true,4:true,8:true},mfs:{hist:'25',dx2:'15',aid:'15',iv:'0',gait:'20',ment:'15'},
 notes:'Datter ønsker å delta på legemiddelgjennomgangen. Behandlingsmål: trygghet og livskvalitet.'}),
 Object.assign(blank(),{id:'eks2',code:'Eksempel 2: korttid etter hoftebrudd (oppdiktet)',alder:'84',kjonn:'M',vekt:'64',hoyde:'176',cfs:'6',bo:'Sykehjem korttid',cave:'Ingen kjente',
@@ -421,8 +423,8 @@ showPrev:true,prev:{kreat:'92',hb:'13.1',na:'138',crp:'4',dato:'2026-11-20'},pre
 notes:'Mål: tilbake til egen bolig med hjemmetjeneste. Furosemid, zopiklon og omeprazol startet på sykehus – epikrisen sier ikke hvorfor.'})];
 const sample=()=>SAMPLES()[0];
 let DB;try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!DB||!DB.cases||!DB.cases.length)DB={cur:'eks',cases:SAMPLES(),ex:4};
-if((DB.ex||1)<4){const sm=SAMPLES();DB.cases=DB.cases.filter(c=>c.id!=='eks'&&c.id!=='eks2');DB.cases.unshift(...sm);DB.ex=4;if(!DB.cases.some(c=>c.id===DB.cur))DB.cur='eks'}
+if(!DB||!DB.cases||!DB.cases.length)DB={cur:'eks',cases:SAMPLES(),ex:5};
+if((DB.ex||1)<5){const sm=SAMPLES();DB.cases=DB.cases.filter(c=>c.id!=='eks'&&c.id!=='eks2');DB.cases.unshift(...sm);DB.ex=5;if(!DB.cases.some(c=>c.id===DB.cur))DB.cur='eks'}
 let S=DB.cases.find(c=>c.id===DB.cur)||DB.cases[0];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
 
@@ -501,7 +503,6 @@ has('asa').forEach(m=>{const d=doseNum(m.dose);if(d&&d>75)add(2,'Dosering',`ASA 
 has('mtx').forEach(m=>add(2,'Risikolegemiddel','Metotreksat','Risiko for alvorlig forgiftning hvis tatt daglig i stedet for ukentlig.','Er ukedosering tydelig i kurven/multidose?',['dmp']));
 has('kinin').forEach(()=>add(3,'Bør unngås','Kinin mot leggkramper','Lite effekt, risiko for alvorlige bivirkninger (arytmi, trombocytopeni).','Kan kinin seponeres?',['lmh']));
 has('mcp').forEach(m=>{if(dx('pd'))add(3,'Legemiddel og sykdom',`${m.d.n} ved Parkinson`,'Dopaminantagonist forverrer parkinsonisme.','Kan et annet kvalmestillende brukes (f.eks. domperidon etter vurdering)?',['lmh'])});
-if(has('opi','opiw').filter(m=>!m.behov).length&&!has('laxo','laxs').length)add(2,'Mangler behandling','Fast opioid uten avføringsmiddel','Laksantia bør gis forebyggende ved fast opioidbruk.','Skal pasienten ha fast avføringsmiddel?',['dmp']);
 
 // legemiddel-sykdom
 if(dx('demens'))has('benzo','z').forEach(m=>add(3,'Legemiddel og sykdom',`${m.d.n} ved demens`,'Benzodiazepiner og z-hypnotika forverrer kognisjon og øker fallrisiko.',`Kan ${m.d.n} trappes ned?`,['lmh','mb'],'r:'+m.d.n));
@@ -754,12 +755,49 @@ if(sym('svelg'))add(2,'Legemiddelform','Svelgvansker','Sjekk om tabletter kan kn
 if(sym('smerte'))add(2,'Ubehandlet?','Dårlig smertelindret','Paracetamol fast 1 g inntil x 4 bør forsøkes først. Vurder smertekartlegging (MOBID-2 ved demens).','Er smertebehandlingen god nok?',['lmh','mb']);
 if(sym('hypogl')&&!has('su','ins').length)add(2,'Observasjon','Føling uten insulin/SU','Vurder andre årsaker (underernæring, nyresvikt).','',['mb']);
 
+// forslag til behovsmedisin (eventuelt) – drøftes med lege
+const PRN=[];
+{const P=(o)=>PRN.push(o);const w=C.w,lowW=w!=null&&w<50;
+const paraM=meds.filter(m=>m.gk==='para'||(m.d&&/paracetamol/i.test(m.d.n)));
+const risk=[lowW?'vekt under 50 kg':'',bmi!=null&&bmi<18?'BMI under 18':'',L('alb')!=null&&L('alb')<35?'lav albumin/underernæring':'',L('alat')!=null&&L('alat')>105?'forhøyet ALAT':'',S.alk==='Daglig/mye'?'daglig alkohol':'',num(S.cfs)>=7?'alvorlig skrøpelighet':''].filter(Boolean);
+const maxG=lowW?Math.min(3,Math.floor(60*w/100)/10):risk.length?3:4;
+const dose=lowW?(15*w>=1000?'1 g':15*w>=750?'750 mg (1½ tablett à 500 mg)':'500 mg'):'1 g';
+const opF=has('opi','opiw').filter(m=>!m.behov),lax=has('laxo','laxs');
+const mgDay=s=>{s=String(s||'').replace(',','.').toLowerCase();const m=s.match(/(\d+(?:\.\d+)?)\s*(mg|g)\b/);if(!m)return null;const amt=parseFloat(m[1])*(m[2]==='g'?1000:1);const x=s.match(/x\s*(\d)/);return amt*(x?parseInt(x[1]):1)};
+const paraFast=meds.filter(m=>m.gk==='para'&&!m.behov).map(m=>mgDay(m.dose)).filter(v=>v!=null).reduce((a,b)=>a+b,0);
+if(paraFast>maxG*1000)add(3,'Dosering',`Paracetamol fast ${String(paraFast/1000).replace('.',',')} g/døgn – over anbefalt maks`,`Anbefalt maks for denne pasienten er ${String(maxG).replace('.',',')} g/døgn${risk.length?' pga. '+risk.join(', '):''} (STOPP L6). Kombinasjonspreparater med paracetamol kommer i tillegg.`,`Bør paracetamol reduseres til maks ${String(maxG).replace('.',',')} g/døgn?`,['fk','lmh'],'para-maks');
+const dem=dx('demens')||dx('bpsd')||S.kogf==='Moderat/alvorlig svikt';
+// smerte
+if((!paraM.length||!paraM.some(m=>m.behov&&m.gk==='para'))&&paraFast<maxG*1000){const rest=maxG*1000-paraFast;
+P({id:'para',om:'Smerter, feber',lm:'Paracetamol',dose:paraFast?`${rest>=1000&&!lowW?'1 g':'500 mg'} ved behov, inntil ${String(rest/1000).replace('.',',')} g ekstra per døgn`:`${dose} ved behov, inntil x ${maxG>=4?4:3}`,maks:`${String(maxG).replace('.',',')} g per døgn totalt${lowW?' (60 mg/kg)':''}${paraFast?' – fast dose er '+String(paraFast/1000).replace('.',',')+' g':''}`,
+hvorfor:paraM.length?'Pasienten har paracetamol fast, men ingen behovsdose. Fast + behov må til sammen holde seg under maks døgndose.':'Ingen smertestillende ved behov er ordinert. Paracetamol er førstevalg hos eldre.',
+obs:[risk.length?'Maks 3 g/døgn pga. '+risk.join(', ')+'.':'',lowW?`Vekt ${w} kg: 15 mg/kg per dose = ${Math.round(15*w)} mg.`:'',paraM.some(m=>m.gk==='opiw')||meds.some(m=>m.d&&/kodein/i.test(m.d.n))?'Paralgin forte/Pinex forte inneholder også paracetamol (400–500 mg per tablett) og teller med i døgndosen.':'','Minst 4 timer mellom dosene.'].filter(Boolean),lvl:1})}
+if(dem&&(sym('uro')||dx('bpsd')||sym('smerte'))&&!paraM.some(m=>!m.behov))
+P({id:'para-fast',om:'Uro/vandring ved demens – mulig smerte',lm:'Paracetamol fast (prøvebehandling)',dose:`${dose} x ${maxG>=4?4:3} i 1–2 uker`,maks:`${String(maxG).replace('.',',')} g per døgn`,hvorfor:'Personer med demens uttrykker ofte smerte som uro, vandring, rop eller motstand i stell, og er ofte underbehandlet for smerter. Fast paracetamol som prøvebehandling, med kartlegging før og etter (f.eks. MOBID-2), anbefales før beroligende eller antipsykotika.',obs:['Kartlegg også obstipasjon, urinretensjon, infeksjon og miljø.','Evaluer effekten på uro etter 1–2 uker.'],lvl:2});
+// obstipasjon
+if(opF.length&&!lax.some(m=>!m.behov))
+P({id:'lax-fast',om:'Fast opioid uten fast avføringsmiddel',lm:'Makrogol (Movicol) fast',dose:'1 pose x 1–2 daglig',maks:'Inntil 3 poser per døgn ved behov',hvorfor:`Pasienten bruker ${nm(opF)} fast. Laksantia bør gis forebyggende ved all fast opioidbruk (START K2, STOPP L2).`,obs:['Ved manglende effekt: legg til natriumpikosulfat (Laxoberal) 5–10 dråper kveld.','Krever tilstrekkelig væskeinntak.','Ved fast opioid hjelper ikke behovsdose alene.'],lvl:2});
+if(!lax.some(m=>m.behov)){
+P({id:'lax1',om:'Obstipasjon',lm:'Makrogol (Movicol)',dose:'1 pose ved behov, inntil x 2–3',maks:'3 poser per døgn',hvorfor:(sym('obst')||dx('obst'))?'Pasienten har obstipasjon, og mangler avføringsmiddel ved behov.':'Ingen avføringsmiddel ved behov er ordinert. Obstipasjon er svært vanlig hos eldre på avdeling.',obs:['Førstevalg hos eldre. Bland i ca. 1,25 dl vann.','Laktulose (Duphalac) 15 ml x 1–2 er alternativ, men gir mer luftplager og trenger 1–2 døgn for effekt.'],lvl:1});
+P({id:'lax2',om:'Obstipasjon uten effekt av makrogol etter 2–3 døgn',lm:'Natriumpikosulfat (Laxoberal) eller klyster',dose:'Laxoberal 5–10 dråper kveld ved behov, eller Microlax klyster ved behov',maks:'Laxoberal: 20 dråper per døgn',hvorfor:'Trinn 2 når osmotisk middel ikke gir avføring.',obs:['Utelukk fekalom/ileus ved magesmerter og oppkast.','Ved fekalom: klyster før perorale midler.'],lvl:1})}
+// opioid behovsdose
+if(has('opi').some(m=>!m.behov)&&!has('opi').some(m=>m.behov))
+P({id:'opi-beh',om:'Gjennombruddssmerter ved fast sterkt opioid',lm:'Hurtigvirkende opioid (samme virkestoff, f.eks. OxyNorm)',dose:'Ca. 1/6 av opioidets døgndose per behovsdose',maks:'Etter legens ordinasjon; behov > 2–3 ganger daglig bør føre til ny vurdering av fast dose',hvorfor:'Langtidsvirkende opioid uten behovsdose gir risiko for dårlig smertekontroll (STOPP L3).',obs:['Ved nedsatt nyrefunksjon: unngå morfin, bruk oksykodon.','Observer sedasjon og respirasjonsfrekvens.'],lvl:1});
+// kvalme
+if((sym('kvalme')||opF.length)&&!has('mcp').length&&!dx('pall'))
+P({id:'kvalme',om:'Kvalme',lm:dx('pd')?'Domperidon (ikke metoklopramid ved Parkinson)':'Metoklopramid (Afipran)',dose:dx('pd')?'10 mg ved behov':`${C.nyre!=null&&C.nyre<60?'5':'10'} mg ved behov, inntil x 3`,maks:dx('pd')?'30 mg per døgn':`${C.nyre!=null&&C.nyre<60?'15':'30'} mg per døgn, maks 5 dager`,hvorfor:sym('kvalme')?'Pasienten har kvalme.':'Kvalme er vanlig de første dagene etter oppstart av opioid.',obs:['Vurder først årsak: obstipasjon, legemidler (opioid, digoksin, metformin, SSRI), infeksjon.',dx('pd')?'Metoklopramid forverrer parkinsonisme.':'Metoklopramid kan gi ekstrapyramidale bivirkninger hos eldre; kortvarig bruk.'],lvl:1});
+// livets sluttfase
+if(dx('pall'))
+P({id:'pall4',om:'Livets sluttfase',lm:'De fire lindrende behovsmedikamentene',dose:'Morfin (smerte/dyspné), midazolam (angst/uro), haloperidol (kvalme/delir), glykopyrron (surkling) – subkutant',maks:'Etter legens ordinasjon og nasjonalt handlingsprogram for palliasjon',hvorfor:'Pasienter i livets sluttfase bør ha behovsmedikamenter forhåndsordinert, slik at symptomer kan lindres raskt.',obs:['Vurder samtidig seponering av legemidler uten nytte (STOPPFrail).','Ved nedsatt nyrefunksjon: oksykodon i stedet for morfin.'],lvl:2});
+if(paraFast>=maxG*1000&&!paraM.some(m=>m.behov&&m.gk==='para'))P({id:'para-full',om:'Smerter',lm:'Ingen ekstra paracetamol',dose:'Fast dose dekker allerede maks døgndose',maks:`${String(maxG).replace('.',',')} g per døgn`,hvorfor:`Pasienten får ${String(paraFast/1000).replace('.',',')} g paracetamol fast. Ved gjennombruddssmerter må annet behovsmiddel vurderes av lege.`,obs:[],lvl:0});
+PRN.filter(x=>x.lvl>0).forEach(x=>add(x.lvl,'Behovsmedisin',`Forslag: ${x.lm} – ${x.om.toLowerCase()}`,`${x.hvorfor} Forslag: ${x.dose}. Maks: ${x.maks}.`,`Skal pasienten ha ${x.lm.replace(/ \(.*/,'')} ${/fast/i.test(x.lm)?'':'ved behov '}(${x.dose}; maks ${x.maks})?`,['fk','mb'],'prn:'+x.id))}
+
 // generelle spørsmål fra sjekklisten
 const gen=[['Behandlingsmål','Er behandlingsmålene avklart med pasient/pårørende (livsforlengende vs. lindrende)?'],['Effekt','Har pasienten nytte av hvert legemiddel og kombinasjonen?'],['Tidsbegrenset','Er det legemidler som skulle vært tidsbegrenset – trengs sluttdato?'],['Pasientvennlig','Kan legemiddelformer og tidspunkter forenkles? Multidose?'],['Vaksiner','Er vaksinestatus sjekket (influensa, pneumokokk, covid-19)?'],['Oppfølging','Hvilke prøver/observasjoner trengs etter endringene, og når?']];
 gen.forEach(([t,q])=>add(0,'Generelt',t,'',q,['dmp'],'gen:'+t));
 
 // fjern duplikater (samme id)
-const seen={};return{C,meds,acb,IX,F:F.filter(f=>seen[f.id]?false:(seen[f.id]=1)).sort((a,b)=>b.lvl-a.lvl)};
+const seen={};return{C,meds,acb,IX,PRN,F:F.filter(f=>seen[f.id]?false:(seen[f.id]=1)).sort((a,b)=>b.lvl-a.lvl)};
 }
 
 /* ---------- visning ---------- */
@@ -795,6 +833,7 @@ const V=R.F.filter(f=>f.q);
 $('pv').innerHTML=`<p class="note">Kryss av for det du vil ta opp. Røde flagg står først. Kopier listen og lim inn i journal eller notat.</p><ol class="vis">${V.map(f=>`<li><label><input type="checkbox" data-vis="${esc(f.id)}"${S.excl[f.id]?'':' checked'}><span>${f.lvl===3?'<span class="tag t3">Rødt</span> ':f.lvl===2?'<span class="tag t2">Vurder</span> ':''}${esc(f.q)}${f.lvl>0?` <span class="note">(${esc(f.t)})</span>`:''}</span></label></li>`).join('')}</ol>
 <label for="notes">Egne notater til visitten</label><textarea id="notes">${esc(S.notes)}</textarea>
 <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="pri" id="copy">Kopier som tekst</button><span id="copied" class="note" aria-live="polite"></span></div>`;
+$('pb').innerHTML=`<h2>Forslag til behovsmedisin</h2><p class="note">Forslag til drøfting med lege – ikke ordinasjon. Bygd på pasientens legemidler, vekt, nyrefunksjon og observasjoner. Kontroller dose i Felleskatalogen.</p>`+(R.PRN.length?R.PRN.map(x=>`<div class="med"><div class="top"><strong>${esc(x.lm)}</strong>${x.lvl>=2?'<span class="tag t2">Prioriter</span>':''}<span class="g">${esc(x.om)}</span></div><p style="margin:6px 0 2px"><b>Forslag:</b> ${esc(x.dose)}<br><b>Maks:</b> ${esc(x.maks)}</p><p style="margin:2px 0">${esc(x.hvorfor)}</p>${x.obs.length?`<ul style="margin:4px 0">${x.obs.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>`:''}<p class="src" style="margin:4px 0"><a href="${fkUrl(x.lm.replace(/ \(.*/,'').split(' ')[0])}" target="_blank" rel="noopener">Felleskatalogen</a> · <a href="https://www.metodebok.no/" target="_blank" rel="noopener">Metodebok</a></p></div>`).join(''):'<p class="note">Ingen forslag – pasienten har allerede aktuelle behovsmedisiner.</p>');
 $('pm').innerHTML=ixHtml(R)+'<h3 style="font-size:20px;margin-top:22px">Legemidlene enkeltvis</h3>'+(R.meds.length?R.meds.map(m=>{const n=m.d?m.d.n:m.name;const own=R.F.filter(f=>f.lvl>0&&f.cat!=='Interaksjon'&&(f.t.includes(n)||f.d.includes(n)));const myIx=R.IX.filter(x=>x.a.includes(n)||x.b.includes(n));
 const indOk=m.d?(m.g.ind.some(k=>S.dx.includes(k))||m.ind.trim()):null;
 return `<div class="med"><div class="top"><strong>${esc(n)}</strong><span class="g">${m.d?esc(m.g.t)+' · '+m.d.a:''}</span>${m.behov?'<span class="tag t1">Behov</span>':''}${own.some(f=>f.lvl===3)?'<span class="tag t3">Rødt flagg</span>':own.length?'<span class="tag t2">Vurder</span>':''}</div>
@@ -812,12 +851,12 @@ Object.keys(CV).forEach(k=>{const el=$('chg-'+k);if(!el)return;const c=chg(k);el
 const ms=mfsScore();$('mfsres').innerHTML=`<span class="pill">Morse-skår <b>${ms}</b> · ${mfsLvl(ms)} risiko</span>`;
 $('jtext').value=journal(R);
 }
-const LRP=c=>({'Indikasjon':'1 Legemiddelvalg','Dobbeltforskrivning':'1 Legemiddelvalg','Mangler behandling':'1 Legemiddelvalg','START':'1 Legemiddelvalg','Ubehandlet?':'1 Legemiddelvalg','Risikolegemiddel':'1 Legemiddelvalg','Bør unngås >65 år':'1 Legemiddelvalg','Bør unngås':'1 Legemiddelvalg','Legemiddel og sykdom':'1 Legemiddelvalg','STOPP':'1 Legemiddelvalg','STOPPFrail':'1 Legemiddelvalg','Skrøpelig':'1 Legemiddelvalg','Polyfarmasi':'1 Legemiddelvalg','Forskrivningskaskade?':'1 Legemiddelvalg','Antikolinerg belastning':'1 Legemiddelvalg','Fallrisiko':'1 Legemiddelvalg','Nyrefunksjon':'2 Dosering','Dosering':'2 Dosering','Legemiddelform':'2 Dosering','Bivirkning?':'3 Bivirkninger','Blodprøver':'3 Bivirkninger','Vitale målinger':'3 Bivirkninger','Interaksjon':'4 Interaksjoner','Avvikende bruk':'5 Avvikende legemiddelbruk','Mangler monitorering':'6 Annet (monitorering)'}[c]||'6 Annet');
+const LRP=c=>({'Indikasjon':'1 Legemiddelvalg','Dobbeltforskrivning':'1 Legemiddelvalg','Mangler behandling':'1 Legemiddelvalg','START':'1 Legemiddelvalg','Ubehandlet?':'1 Legemiddelvalg','Risikolegemiddel':'1 Legemiddelvalg','Bør unngås >65 år':'1 Legemiddelvalg','Bør unngås':'1 Legemiddelvalg','Legemiddel og sykdom':'1 Legemiddelvalg','STOPP':'1 Legemiddelvalg','STOPPFrail':'1 Legemiddelvalg','Skrøpelig':'1 Legemiddelvalg','Polyfarmasi':'1 Legemiddelvalg','Forskrivningskaskade?':'1 Legemiddelvalg','Antikolinerg belastning':'1 Legemiddelvalg','Fallrisiko':'1 Legemiddelvalg','Nyrefunksjon':'2 Dosering','Dosering':'2 Dosering','Legemiddelform':'2 Dosering','Bivirkning?':'3 Bivirkninger','Blodprøver':'3 Bivirkninger','Vitale målinger':'3 Bivirkninger','Interaksjon':'4 Interaksjoner','Avvikende bruk':'5 Avvikende legemiddelbruk','Mangler monitorering':'6 Annet (monitorering)','Behovsmedisin':'1 Legemiddelvalg'}[c]||'6 Annet');
 function journal(R){const C=R.C,F=R.F,ms=mfsScore();const sx=S.sym.map(k=>(SYM.find(s=>s[0]===k)||[])[1]).filter(Boolean);
 const prepDone=PREP.filter((t,i)=>S.prep[i]),prepMiss=PREP.filter((t,i)=>!S.prep[i]);
 const fast=S.meds.filter(m=>!m.behov).length,beh=S.meds.filter(m=>m.behov).length;
 const labs=LABS.filter(([k])=>k!=='labdato'&&S.lab[k]).map(([k,t,u])=>`${t} ${S.lab[k]}${u&&!/^BT|Puls/.test(t)?' '+u:''}`);
-const r3=F.filter(f=>f.lvl===3&&f.cat!=='Interaksjon'),r2=F.filter(f=>f.lvl===2&&f.cat!=='Interaksjon'),rr=r3.concat(r2);
+const r3=F.filter(f=>f.lvl===3&&f.cat!=='Interaksjon'),r2=F.filter(f=>f.lvl===2&&f.cat!=='Interaksjon'&&f.cat!=='Behovsmedisin'),rr=r3.concat(r2);
 const vis=F.filter(f=>f.q&&f.lvl>0&&!S.excl[f.id]);
 const L=[];
 L.push('Forberedelse til legemiddelgjennomgang'+(S.lab.labdato?` (blodprøver ${S.lab.labdato})`:''));
@@ -842,6 +881,7 @@ else L.push('Vurdering: Ingen særskilte risikoforhold funnet i verktøyets rege
 L.push('');
 if(vis.length){L.push('Tiltak: Tas opp med lege på legevisitt/legemiddelgjennomgang:');vis.forEach(f=>L.push('- '+f.q));}
 if(S.notes){L.push('');L.push('Merknad: '+S.notes)}
+if(R.PRN.length){L.push('');L.push('Forslag til behovsmedisin (drøftes med lege):');R.PRN.forEach(x=>L.push(`- ${x.lm}: ${x.dose}, maks ${x.maks} (${x.om.toLowerCase()})`))}
 L.push('');L.push('Oppfølging: Effekt av eventuelle endringer observeres og dokumenteres. Oppdatert legemiddelliste kontrolleres etter visitt.');
 return L.join('\n')}
 $('jcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('jtext').value);$('jcopied').textContent='Kopiert.'}catch(e){$('jcopied').textContent='Kopiering ble stoppet av nettleseren. Marker teksten manuelt.'}});
@@ -884,7 +924,7 @@ const last=$('meds').lastElementChild?.querySelector('[data-mf=dose]');if(last)l
 $('medadd').addEventListener('click',addMed);
 $('medin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addMed()}});
 $('medlist').innerHTML=D.flatMap(d=>[d.n].concat(d.b.split(',').map(x=>x.trim().replace(/\s*\(.*\)/,'')))).filter((x,i,a)=>x&&a.indexOf(x)===i).map(x=>`<option value="${esc(x)}">`).join('');
-['f','v','m'].forEach(k=>$('tab-'+k).addEventListener('click',()=>{['f','v','m'].forEach(j=>{$('tab-'+j).setAttribute('aria-selected',j===k);$('p'+j).classList.toggle('hide',j!==k)})}));
+['f','v','m','b'].forEach(k=>$('tab-'+k).addEventListener('click',()=>{['f','v','m','b'].forEach(j=>{$('tab-'+j).setAttribute('aria-selected',j===k);$('p'+j).classList.toggle('hide',j!==k)})}));
 $('pv').addEventListener('change',e=>{const id=e.target.dataset.vis;if(id){if(e.target.checked)delete S.excl[id];else S.excl[id]=1;save()}});
 $('pv').addEventListener('input',e=>{if(e.target.id==='notes'){S.notes=e.target.value;save()}});
 $('pv').addEventListener('click',async e=>{if(e.target.id!=='copy')return;const R=analyze(),C=R.C;
