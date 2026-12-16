@@ -284,7 +284,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <p class="note">Diastolisk BT inngår ikke i NEWS2, men brukes i journalnotatet. Bruk SpO₂-skala 2 bare når lege har bestemt målområde 88–92 % (f.eks. KOLS med CO₂-retensjon).</p>
 <div class="grid" id="news"></div>
 <div class="calc" id="newsres"></div>
-<p class="note">Kreatininclearance regnes med Cockcroft-Gault når vekt er lagt inn, eGFR med CKD-EPI 2021. Nyredosering i Felleskatalogen bruker ofte clearance, så den brukes når den finnes.</p>
+<p class="note"><b>eGFR</b> brukes som mål på nyrefunksjonen. Skriv inn eGFR fra laboratoriesvaret, eller la feltet stå tomt, så regnes den ut fra kreatinin, alder og kjønn (CKD-EPI 2021). For noen legemidler, særlig blodfortynnende (DOAK), oppgir preparatomtalen grensene som <b>kreatininclearance (CrCl)</b>. Den regnes ut fra kreatinin, alder, vekt og kjønn (Cockcroft-Gault), og brukes bare for de legemidlene. Hos små og lette eldre kan eGFR vise bedre nyrefunksjon enn den faktiske.</p>
 </section>
 
 <section data-modes="ind frail full">
@@ -349,7 +349,7 @@ Legemiddelhåndboka: <a href="https://www.legemiddelhandboka.no/spesielle-pasien
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v20.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v21.</p>
 </footer>
 
 <script>
@@ -357,7 +357,7 @@ Legemiddelhåndboka: <a href="https://www.legemiddelhandboka.no/spesielle-pasien
 const DX=[['ht','Hypertensjon'],['hs','Hjertesvikt'],['af','Atrieflimmer'],['ihd','Koronarsykdom/angina'],['slag','Hjerneslag/TIA'],['vte','DVT/lungeemboli'],['lip','Høyt kolesterol'],['dm','Diabetes type 2'],['ckd','Kronisk nyresykdom'],['odem','Ødem'],['kols','KOLS'],['astma','Astma'],['demens','Demens/kognitiv svikt'],['bpsd','Uro/aggresjon ved demens'],['dep','Depresjon'],['angst','Angst'],['sovn','Søvnvansker'],['psyk','Psykose'],['bipolar','Bipolar lidelse'],['pd','Parkinson'],['epi','Epilepsi'],['smerte','Smerter/artrose'],['nevrosmerte','Nevropatisk smerte'],['ra','Revmatoid artritt'],['pmr','Polymyalgia revmatika'],['gikt','Urinsyregikt'],['op','Osteoporose/lavenergibrudd'],['vitd','Vitamin D-mangel'],['fall','Fall/fallrisiko'],['gerd','Refluks/ulcus'],['obst','Obstipasjon'],['kvalme','Kvalme'],['blaere','Overaktiv blære'],['bph','Prostatahyperplasi'],['uvi','Residiverende UVI'],['hypot','Hypotyreose'],['anemi','Anemi/jernmangel'],['b12','B12-mangel'],['glaukom','Glaukom'],['allergi','Allergi/kløe'],['rls','Urolige bein'],['hypok','Hypokalemi'],['pall','Palliativ fase']];
 const DXN=Object.fromEntries(DX);
 const SYM=[['fall','Fall'],['svim','Svimmelhet'],['orto','Ortostatisk BT-fall'],['forv','Forvirring/delir'],['kogn','Økende kognitiv svikt'],['tretthet','Søvnighet/tretthet'],['uro','Uro/agitasjon'],['obst','Obstipasjon'],['munn','Munntørrhet'],['urinret','Urinretensjon'],['inkont','Inkontinens'],['kvalme','Kvalme'],['matlyst','Nedsatt matlyst/vekttap'],['diare','Diaré'],['blod','Blødning/blåmerker'],['odem','Ødem'],['hoste','Tørrhoste'],['brady','Lav puls'],['hypogl','Føling/lavt blodsukker'],['svelg','Svelgvansker'],['smerte','Dårlig smertelindret'],['sovn','Dårlig søvn'],['etterl','Tar ikke legemidlene som forskrevet'],['kateter','Permanent urinkateter'],['inkpers','Vedvarende inkontinens']];
-const LABS=[['kreat','Kreatinin','µmol/L'],['egfr','eGFR (lab)','mL/min'],['na','Natrium','mmol/L'],['k','Kalium','mmol/L'],['hb','Hb','g/dL'],['hba1c','HbA1c','mmol/mol'],['inr','INR',''],['alat','ALAT','U/L'],['alb','Albumin','g/L'],['tsh','TSH','mIE/L'],['ca','Kalsium (korr.)','mmol/L'],['b12v','B12','pmol/L'],['vitdv','25-OH vit D','nmol/L'],['digk','Digoksin-kons.','nmol/L'],['crp','CRP','mg/L'],['probnp','NT-proBNP','ng/L'],['labdato','Dato prøver','']];
+const LABS=[['kreat','Kreatinin','µmol/L'],['egfr','eGFR fra lab','mL/min/1,73 m²'],['na','Natrium','mmol/L'],['k','Kalium','mmol/L'],['hb','Hb','g/dL'],['hba1c','HbA1c','mmol/mol'],['inr','INR',''],['alat','ALAT','U/L'],['alb','Albumin','g/L'],['tsh','TSH','mIE/L'],['ca','Kalsium (korr.)','mmol/L'],['b12v','B12','pmol/L'],['vitdv','25-OH vit D','nmol/L'],['digk','Digoksin-kons.','nmol/L'],['crp','CRP','mg/L'],['probnp','NT-proBNP','ng/L'],['labdato','Dato prøver','']];
 const PREP=['Beste kilde brukt (PLL, Kjernejournal, multidose, epikrise, egen liste)','Bekreftet med pasient eller den som gir legemidlene','Etterlevelse avklart (tar pasienten det som står?)','CAVE / legemiddelreaksjoner registrert','Behovsmedisiner og hvor ofte de brukes','Reseptfrie legemidler, kosttilskudd og naturlegemidler','Sprøyter, inhalatorer, plaster, dråper, stikkpiller, kremer og salver','Faste legemidler som ikke tas daglig (f.eks. ukentlig)','Reseptformidleren kontrollert for doble/uaktuelle resepter','Blodprøver tatt (nyrefunksjon m.m.) eller bestilt','Andre tester vurdert (EKG, BT liggende/stående, MMSE, depresjon)','Pasient/pårørende invitert og spurt om ønsker og behandlingsmål','Vaksinestatus (SYSVAK) sjekket','Behov for hjelp til håndtering / multidose vurdert'];
 
 const MFS=[['hist','Fall siste 3 måneder',[['0','Nei'],['25','Ja']]],['dx2','Mer enn én medisinsk diagnose',[['0','Nei'],['15','Ja']]],['aid','Ganghjelpemiddel',[['0','Ingen / sengeliggende / går med hjelp'],['15','Krykker, stokk eller rullator'],['30','Støtter seg på møbler']]],['iv','Intravenøs tilgang / venekanyle',[['0','Nei'],['20','Ja']]],['gait','Gange / forflytning',[['0','Normal / sengeliggende / immobil'],['10','Svak'],['20','Svekket (ustø, trenger støtte)']]],['ment','Mental status',[['0','Kjenner egne begrensninger'],['15','Overvurderer / glemmer begrensninger']]]];
@@ -670,8 +670,8 @@ if(a&&cr&&S.kjonn){const sc=cr/88.4,k=f?0.7:0.9,al=f?-0.241:-0.302;
 const e=142*Math.pow(Math.min(sc/k,1),al)*Math.pow(Math.max(sc/k,1),-1.2)*Math.pow(0.9938,a)*(f?1.012:1);
 if(egfr==null)egfr=Math.round(e);
 if(w)crcl=Math.round((140-a)*w*(f?1.04:1.23)/cr)}
-const nyre=crcl??egfr;src=crcl!=null?'CrCl':egfr!=null?'eGFR':'';
-return{a,w,cr,f,egfr,crcl,nyre,src};
+const egfrLab=num(S.lab.egfr)!=null;const nyre=egfr??crcl;src=egfr!=null?'eGFR':crcl!=null?'CrCl':'';
+return{a,w,cr,f,egfr,crcl,nyre,src,egfrLab};
 }
 
 /* ---------- regelmotor ---------- */
@@ -859,35 +859,37 @@ if(S.adm==='Tar selv'&&(S.kogf==='Lett svikt'||S.kogf==='Moderat/alvorlig svikt'
 }
 
 // nyre
-if(C.nyre!=null){const n=C.nyre,lbl=`${C.src} ${n} mL/min`;
+if(C.nyre!=null){const n=C.nyre,lbl=`eGFR ${n}${C.egfrLab?'':' (beregnet)'}`,nc=C.crcl??C.egfr,lblc=C.crcl!=null?`Kreatininclearance (CrCl) ${C.crcl} mL/min, regnet ut fra kreatinin, alder, vekt og kjønn (eGFR ${C.egfr??'–'}). Preparatomtalen bruker CrCl for dette legemidlet`:`eGFR ${n}. Preparatomtalen bruker kreatininclearance (CrCl). Legg inn vekt for å regne den ut`;
 const R=(lvl,t,d,q)=>add(lvl,'Nyrefunksjon',t,`${lbl}. ${d}`,q,['fk'],'renal:'+t);
+const RC=(lvl,t,d,q)=>add(lvl,'Nyrefunksjon',t,`${lblc}. ${d}`,q,['fk'],'renal:'+t);
+if(C.crcl!=null&&C.egfr!=null&&C.egfr-C.crcl>=15)add(1,'Nyrefunksjon',`eGFR ${C.egfr} kan overvurdere nyrefunksjonen`,`eGFR oppgis per 1,73 m² kroppsoverflate. Hos små og lette eldre (${C.w} kg) er den faktiske nyrefunksjonen ofte lavere. Kreatininclearance regnet ut fra vekt er ${C.crcl} mL/min. Legemiddelhåndboka anbefaler å ta hensyn til kroppsstørrelse ved dosering.`,'Skal dosene vurderes ut fra lavere nyrefunksjon enn eGFR tilsier?',['lmh'],'renal:overvurdert');
 meds.forEach(m=>{if(!m.d)return;const x=m.d.n,dn=doseNum(m.dose);
 if(x==='Metformin'){if(n<30)R(3,'Metformin',"Kontraindisert ved eGFR <30.",'Skal metformin seponeres?');else if(n<45)R(2,'Metformin','Maks 1000 mg/døgn ved 30–44. Pause ved dehydrering/akutt sykdom.','Er metformindosen tilpasset nyrefunksjonen?')}
 if(x==='Apiksaban'){const crit=[C.a>=80,C.w&&C.w<=60,C.cr&&C.cr>=133].filter(Boolean).length;
-if(n<15)R(3,'Apiksaban','Anbefales ikke ved CrCl <15.','Bør antikoagulasjonen endres?');
-else if(crit>=2&&dn&&dn>2.5)R(3,'Apiksaban: dose','Pasienten oppfyller ≥2 av kriteriene alder ≥80, vekt ≤60 kg, kreatinin ≥133 – ved atrieflimmer anbefales 2,5 mg x 2.','Bør apiksaban reduseres til 2,5 mg x 2?');
-else if(crit>=2)R(1,'Apiksaban: dose','Oppfyller ≥2 dosereduksjonskriterier (2,5 mg x 2 ved atrieflimmer). Sjekk at dosen stemmer.','')}
-if(x==='Rivaroksaban'){if(n<15)R(3,x,'Anbefales ikke ved CrCl <15.','Bør antikoagulasjonen endres?');else if(n<50&&dn&&dn>15)R(3,x+': dose','Ved CrCl 15–49 anbefales 15 mg x 1 ved atrieflimmer.','Bør rivaroksaban reduseres til 15 mg?')}
-if(x==='Dabigatran'){if(n<30)R(3,x,'Kontraindisert ved CrCl <30.','Bør dabigatran byttes?');else if((n<50||C.a>=80)&&dn&&dn>110)R(2,x+': dose','110 mg x 2 anbefales ved alder ≥80 og vurderes ved CrCl 30–50.','Bør dabigatran reduseres?')}
-if(x==='Edoksaban'){if(n<15)R(3,x,'Anbefales ikke ved CrCl <15.','');else if((n<=50||(C.w&&C.w<=60))&&dn&&dn>30)R(3,x+': dose','30 mg x 1 ved CrCl 15–50 eller vekt ≤60 kg.','Bør edoksaban reduseres til 30 mg?')}
-if(m.gk==='lmwh'&&n<30)R(2,x,'Akkumulerer ved CrCl <30 – dosejustering/anti-Xa.','Er dosen justert for nyrefunksjon?');
+if(nc<15)RC(3,'Apiksaban','Anbefales ikke ved CrCl <15.','Bør antikoagulasjonen endres?');
+else if(crit>=2&&dn&&dn>2.5)RC(3,'Apiksaban: dose','Pasienten oppfyller ≥2 av kriteriene alder ≥80, vekt ≤60 kg, kreatinin ≥133 – ved atrieflimmer anbefales 2,5 mg x 2.','Bør apiksaban reduseres til 2,5 mg x 2?');
+else if(crit>=2)RC(1,'Apiksaban: dose','Oppfyller ≥2 dosereduksjonskriterier (2,5 mg x 2 ved atrieflimmer). Sjekk at dosen stemmer.','')}
+if(x==='Rivaroksaban'){if(nc<15)RC(3,x,'Anbefales ikke ved CrCl <15.','Bør antikoagulasjonen endres?');else if(nc<50&&dn&&dn>15)RC(3,x+': dose','Ved CrCl 15–49 anbefales 15 mg x 1 ved atrieflimmer.','Bør rivaroksaban reduseres til 15 mg?')}
+if(x==='Dabigatran'){if(nc<30)RC(3,x,'Kontraindisert ved CrCl <30.','Bør dabigatran byttes?');else if((nc<50||C.a>=80)&&dn&&dn>110)RC(2,x+': dose','110 mg x 2 anbefales ved alder ≥80 og vurderes ved CrCl 30–50.','Bør dabigatran reduseres?')}
+if(x==='Edoksaban'){if(nc<15)RC(3,x,'Anbefales ikke ved CrCl <15.','');else if((nc<=50||(C.w&&C.w<=60))&&dn&&dn>30)RC(3,x+': dose','30 mg x 1 ved CrCl 15–50 eller vekt ≤60 kg.','Bør edoksaban reduseres til 30 mg?')}
+if(m.gk==='lmwh'&&nc<30)RC(2,x,'Akkumulerer ved CrCl <30 – dosejustering/anti-Xa.','Er dosen justert for nyrefunksjon?');
 if(m.gk==='nsaid'&&n<50)R(3,x,'NSAID bør unngås ved nedsatt nyrefunksjon.','Bør NSAID seponeres?');
 if(m.gk==='gaba'&&n<60)R(2,x,'Dosen skal reduseres ved nedsatt nyrefunksjon.','Er dosen tilpasset nyrefunksjonen?');
 if(m.gk==='dig'&&n<50)R(2,x,'Utskilles via nyrene – lavere dose og måling av serumkonsentrasjon.','Bør digoksin-konsentrasjon måles?');
 if(m.gk==='mra'&&n<30)R(3,x,'Risiko for alvorlig hyperkalemi ved eGFR <30.','Bør spironolakton/eplerenon seponeres?');
 if(m.gk==='nitro'&&n<45)R(2,x,'Lite effekt og mer bivirkninger ved eGFR <45.','Bør et annet UVI-middel velges?');
-if(m.gk==='tmp'&&n<30)R(2,x,'Halv dose ved CrCl <30. Risiko for hyperkalemi.','Er dosen justert?');
+if(m.gk==='tmp'&&nc<30)RC(2,x,'Halv dose ved CrCl <30. Risiko for hyperkalemi.','Er dosen justert?');
 if(x==='Morfin'&&n<30)R(3,x,'Aktive metabolitter hoper seg opp – forvirring og sedasjon. Oksykodon eller fentanyl er bedre egnet.','Bør morfin byttes?');
 if(/kodein|tramadol/i.test(x)&&n<30)R(2,x,'Metabolitter hoper seg opp ved nedsatt nyrefunksjon.','Bør opioidet byttes?');
 if(m.gk==='su'&&n<30)R(3,x,'Kraftig økt hypoglykemirisiko.','Bør sulfonylurea seponeres?');
 if(x==='Sitagliptin'&&n<45)R(1,x,'Dosen reduseres (50 mg ved eGFR 30–44, 25 mg <30). Linagliptin trenger ikke dosejustering.','');
 if(m.gk==='sglt2'&&n<25)R(1,x,'Lite blodsukkersenkende effekt ved lav eGFR; sjekk indikasjon.','');
-if(x==='Alendronat'&&n<35)R(2,x,'Anbefales ikke ved CrCl <35.','Bør alendronat byttes?');
+if(x==='Alendronat'&&nc<35)RC(2,x,'Anbefales ikke ved CrCl <35.','Bør alendronat byttes?');
 if(x==='Allopurinol'&&n<60)R(1,x,'Lavere startdose og forsiktig opptitrering ved nedsatt nyrefunksjon.','');
 if(x==='Kolkisin'&&n<50)R(2,x,'Dosereduksjon; unngås ved alvorlig nyresvikt.','');
 if(x==='Levetiracetam'&&n<50)R(1,x,'Dosen reduseres ved nedsatt nyrefunksjon.','');
-if(x==='Memantin'&&n<30)R(1,x,'Maks 10 mg ved CrCl 5–29.','');
-if(x==='Solifenacin'&&n<30)R(1,x,'Maks 5 mg ved CrCl <30.','');
+if(x==='Memantin'&&nc<30)RC(1,x,'Maks 10 mg ved CrCl 5–29.','');
+if(x==='Solifenacin'&&nc<30)RC(1,x,'Maks 5 mg ved CrCl <30.','');
 if(x==='Metotreksat'&&n<60)R(3,x,'Økt toksisitet ved nedsatt nyrefunksjon.','Er dosen vurdert opp mot nyrefunksjonen?');
 if(x==='Litium'&&n<60)R(3,x,'Økt risiko for litiumforgiftning.','Måles litiumkonsentrasjon regelmessig?');
 if(x==='Metoklopramid'&&n<60)R(1,x,'Lavere dose ved nedsatt nyrefunksjon.','');
@@ -1088,7 +1090,7 @@ function renderRes(){
 const R=analyze(),C=R.C,F=R.F.filter(f=>f.lvl>0);
 const c3=F.filter(f=>f.lvl===3).length,c2=F.filter(f=>f.lvl===2).length;
 {const b=(num(S.vekt)&&num(S.hoyde))?num(S.vekt)/Math.pow(num(S.hoyde)/100,2):null;C.bmi=b}
-$('calc').innerHTML=[C.bmi?`<span class="pill">BMI <b>${C.bmi.toFixed(1).replace('.',',')}</b></span>`:'',C.crcl!=null?`<span class="pill">CrCl <b>${C.crcl}</b> mL/min</span>`:'',C.egfr!=null?`<span class="pill">eGFR <b>${C.egfr}</b></span>`:'',`<span class="pill">ACB-skår <b>${R.acb}</b></span>`,`<span class="pill">Faste <b>${S.meds.filter(m=>!m.behov).length}</b> · behov <b>${S.meds.filter(m=>m.behov).length}</b></span>`].join('');
+$('calc').innerHTML=[C.bmi?`<span class="pill">BMI <b>${C.bmi.toFixed(1).replace('.',',')}</b></span>`:'',C.egfr!=null?`<span class="pill">eGFR <b>${C.egfr}</b>${C.egfrLab?'':' (beregnet)'}</span>`:'',C.crcl!=null?`<span class="pill" title="Kreatininclearance (Cockcroft-Gault): regnes ut fra kreatinin, alder, vekt og kjønn. Brukes i preparatomtalen for blant annet blodfortynnende.">Kreatininclearance <b>${C.crcl}</b> mL/min</span>`:'',`<span class="pill">ACB-skår <b>${R.acb}</b></span>`,`<span class="pill">Faste <b>${S.meds.filter(m=>!m.behov).length}</b> · behov <b>${S.meds.filter(m=>m.behov).length}</b></span>`].join('');
 $('pf').innerHTML=`<div class="sum"><div class="r"><b>${c3}</b>Røde flagg</div><div class="a"><b>${c2}</b>Bør vurderes</div><div><b>${R.acb}</b>ACB-skår</div><div><b>${C.nyre??'–'}</b>${C.src||'Nyre'}</div></div>`+
 `<p class="note">Visning: <b>${MODEN[S.mode||'full']}</b>. Funnene er delt inn i kategorier. Trykk på «Legemiddel» under et funn for å se ønsket effekt og bivirkninger hos eldre.</p>`+(F.length?MODEG[S.mode||'full'].map(k=>GRP.find(g=>g[0]===k)).filter(g=>F.some(f=>catGrp(f.cat)===g[0])).map(g=>{const FF=F.filter(f=>catGrp(f.cat)===g[0]);return`<h3 class="grp">${g[1]} (${FF.length})${g[2]?`<small>${g[2]}</small>`:''}</h3>`+FF.map(f=>`<div class="f l${f.lvl}"><span class="tag ${LV[f.lvl]}">${LN[f.lvl]}</span> <span class="note">${esc(f.cat)}</span><b>${esc(f.t)}</b>${f.d?`<p>${esc(f.d)}</p>`:''}${(()=>{const ms=medsIn(f,R.meds);return lmBox(ms)+(f.src.length||ms.length?`<div class="src">${srcLinks(f.src,f,ms)}</div>`:'')})()}</div>`).join('')}).join(''):'<p class="note">Ingen funn ennå. Legg inn legemidler og diagnoser.</p>')+
 `<div class="ai hide" id="aibox"><b>Ekstra gjennomgang med Claude</b><p class="note" style="margin:4px 0 8px">Sender bare anonyme data (alder, kjønn, vekt, prøver, diagnoser, legemidler, observasjoner) – aldri kode eller fritekst-CAVE. Svaret kan inneholde feil og må kontrolleres.</p><button class="pri" id="aigo">Be Claude se etter mer</button><div id="aiout" style="margin-top:8px"></div></div>`;
@@ -1131,7 +1133,7 @@ L.push('');
 L.push(`Legemiddelsamstemming: ${fast} faste og ${beh} behovslegemidler registrert.${prepDone.length?' Utført: '+prepDone.join('; ').toLowerCase()+'.':''}${prepMiss.length&&prepDone.length?' Gjenstår: '+prepMiss.join('; ').toLowerCase()+'.':''}${!prepDone.length?' Sjekkpunktene for samstemming er ikke krysset av.':''}`);
 L.push('');
 {const ch=Object.keys(CV).map(k=>[k,chg(k)]).filter(([k,c])=>c);if(ch.length)L.push(`Endring fra forrige prøvesvar${(S.prev||{}).dato?' ('+S.prev.dato+')':''}: `+ch.map(([k,c])=>`${(LABS.find(x=>x[0]===k)||[k,k])[1]} ${c.b} → ${c.a} (${c.up?'+':''}${Math.round(c.pct)} %, ${c.sig?'sikker endring':'innenfor normal variasjon'})`).join('; ')+'.')}
-if(labs.length||C.nyre!=null)L.push(`Prøvesvar og målinger: ${labs.join(', ')}${C.nyre!=null?`. Beregnet ${C.src} ${C.nyre} mL/min`:''}.`);
+if(labs.length||C.nyre!=null)L.push(`Prøvesvar og målinger: ${labs.join(', ')}${C.nyre!=null?`. ${C.egfrLab?'eGFR':'Beregnet eGFR'} ${C.nyre}${C.crcl!=null?` (kreatininclearance ${C.crcl} mL/min)`:''}`:''}.`);
 L.push(`Observasjoner: ${sx.length?sx.join(', ').toLowerCase():'ingen spesielle registrert'}${S.symFree?'. '+S.symFree:''}.`);
 {const N=news();if(N.any){const lab={rf:'RF',spo2:'SpO₂',o2:'O₂',bts:'BT sys',puls:'puls',acvpu:'ACVPU',temp:'temp'};const v=[['rf','RF',''],['spo2','SpO₂','%'],['bts','BT',''],['puls','puls',''],['temp','temp','°C']].filter(([k])=>S.lab[k]).map(([k,t,u])=>k==='bts'?`BT ${S.lab.bts}${S.lab.btd?'/'+S.lab.btd:''}`:`${t} ${S.lab[k]}${u}`).concat(S.lab.o2==='1'?['O₂-tilførsel']:[],S.lab.acvpu&&S.lab.acvpu!=='A'?['ACVPU '+S.lab.acvpu]:[]);
 L.push(`Vitale målinger: ${v.join(', ')}.`);L.push(`NEWS2: ${N.sum} (${N.risk.toLowerCase()} risiko${N.complete?'':', ufullstendig'}). Delpoeng: ${Object.entries(N.p).map(([k,v])=>lab[k]+' '+v).join(', ')}.`)}}
@@ -1200,7 +1202,7 @@ $('pv').addEventListener('change',e=>{const id=e.target.dataset.vis;if(id){if(e.
 $('pv').addEventListener('input',e=>{if(e.target.id==='notes'){S.notes=e.target.value;save()}});
 $('pv').addEventListener('click',async e=>{if(e.target.id!=='copy')return;const R=analyze(),C=R.C;
 const lines=['Forberedelse til legevisitt – legemiddelgjennomgang'+(S.regdato?`, registrert ${S.regdato.split('-').reverse().join('.')}`:''),`${S.alder||'?'} år, ${S.kjonn==='K'?'kvinne':S.kjonn==='M'?'mann':'?'}, ${S.vekt||'?'} kg${S.cfs?', CFS '+S.cfs:''}`,
-C.nyre!=null?`${C.src} ${C.nyre} mL/min. ACB-skår ${R.acb}.`:`ACB-skår ${R.acb}.`,'Diagnoser: '+(S.dx.map(k=>DXN[k]).concat(S.dxFree?[S.dxFree]:[]).join(', ')||'–'),
+C.nyre!=null?`${C.src} ${C.nyre}. ACB-skår ${R.acb}.`:`ACB-skår ${R.acb}.`,'Diagnoser: '+(S.dx.map(k=>DXN[k]).concat(S.dxFree?[S.dxFree]:[]).join(', ')||'–'),
 'Legemidler: '+S.meds.map(m=>(m.key||m.name)+(m.dose?' '+m.dose:'')+(m.behov?' (behov)':'')).join('; '),'','Problemstillinger:'];
 R.F.filter(f=>f.q&&!S.excl[f.id]).forEach((f,i)=>lines.push(`${i+1}. ${f.q}${f.lvl>0?' ['+f.t+']':''}`));
 if(S.notes)lines.push('','Notater: '+S.notes);
