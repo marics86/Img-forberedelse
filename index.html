@@ -108,7 +108,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <section>
 <h2>Pasient</h2>
 <div class="grid">
-<div><label for="code">Anonym kode</label><input id="code" data-k="code" placeholder="f.eks. P-01"></div>
+<div><label for="code">Anonym kode</label><input id="code" data-k="code" placeholder="f.eks. Rom 123"></div>
+<div><label for="regdato">Registrert dato</label><input id="regdato" data-k="regdato" type="date"></div>
 <div><label for="alder">Alder (år)</label><input id="alder" data-k="alder" type="number" inputmode="numeric"></div>
 <div><label for="kjonn">Kjønn</label><select id="kjonn" data-k="kjonn"><option value="">–</option><option value="K">Kvinne</option><option value="M">Mann</option></select></div>
 <div><label for="vekt">Vekt (kg)</label><input id="vekt" data-k="vekt" type="number" inputmode="decimal"></div>
@@ -200,7 +201,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v13.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v14.</p>
 </footer>
 
 <script>
@@ -402,7 +403,8 @@ const fkUrl=n=>'https://www.felleskatalogen.no/medisin/sok?sokord='+encodeURICom
 
 /* ---------- lagring ---------- */
 const KEY='lmg.v1';
-const blank=()=>({id:'c'+Date.now(),code:'',alder:'',kjonn:'',vekt:'',cfs:'',bo:'',cave:'',lab:{},dx:[],dxFree:'',meds:[],sym:[],symFree:'',prep:{},excl:{},notes:''});
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const blank=()=>({id:'c'+Date.now(),regdato:today(),code:'',alder:'',kjonn:'',vekt:'',cfs:'',bo:'',cave:'',lab:{},dx:[],dxFree:'',meds:[],sym:[],symFree:'',prep:{},excl:{},notes:''});
 const mk=(list,pre)=>list.map(([n,dose,beh,ind],i)=>({id:pre+i,name:n,key:n,dose,behov:!!beh,ind:ind||''}));
 const SAMPLES=()=>[
 Object.assign(blank(),{id:'eks',code:'Eksempel 1: langtid (oppdiktet)',alder:'88',kjonn:'K',vekt:'51',hoyde:'158',cfs:'6',bo:'Sykehjem langtid',cave:'Penicillin (utslett)',
@@ -818,7 +820,7 @@ $('mfs').innerHTML=MFS.map(([k,t,o])=>`<div><label for="mfs-${k}">${t}</label><s
 $('prep').innerHTML=PREP.map((t,i)=>`<label><input type="checkbox" data-prep="${i}"${S.prep[i]?' checked':''}>${t}</label>`).join('');
 renderMeds();renderCases();
 }
-function renderCases(){$('case').innerHTML=DB.cases.map(c=>`<option value="${esc(c.id)}"${c.id===S.id?' selected':''}>${esc(c.code||'Uten kode')}</option>`).join('')}
+function renderCases(){$('case').innerHTML=DB.cases.map(c=>`<option value="${esc(c.id)}"${c.id===S.id?' selected':''}>${esc(c.code||'Uten kode')}${c.regdato?' · '+esc(c.regdato.split('-').reverse().join('.')):''}</option>`).join('')}
 function renderMeds(){
 $('meds').innerHTML=S.meds.length?S.meds.map(m=>{const d=m.key?D.find(x=>x.n===m.key):null,g=d&&G[d.g];
 return `<div class="med" data-id="${m.id}"><div class="top"><strong>${esc(d?d.n:m.name)}</strong>${d&&m.name.toLowerCase()!==d.n.toLowerCase()?`<span class="g">(${esc(m.name)})</span>`:''}<span class="g">${d?esc(g.t)+' · '+d.a:'Ikke i regelsettet'}</span><button class="sm" data-del="${m.id}" style="margin-left:auto" aria-label="Fjern">Fjern</button></div>
@@ -862,7 +864,7 @@ const labs=LABS.filter(([k])=>k!=='labdato'&&S.lab[k]).map(([k,t,u])=>`${t} ${S.
 const r3=F.filter(f=>f.lvl===3&&f.cat!=='Interaksjon'),r2=F.filter(f=>f.lvl===2&&f.cat!=='Interaksjon'&&f.cat!=='Behovsmedisin'),rr=r3.concat(r2);
 const vis=F.filter(f=>f.q&&f.lvl>0&&!S.excl[f.id]);
 const L=[];
-L.push('Forberedelse til legevisitt – legemiddelgjennomgang'+(S.lab.labdato?` (blodprøver ${S.lab.labdato})`:''));
+L.push('Forberedelse til legevisitt – legemiddelgjennomgang'+(S.regdato?`, registrert ${S.regdato.split('-').reverse().join('.')}`:'')+(S.lab.labdato?` (blodprøver ${S.lab.labdato})`:''));
 L.push('');
 L.push(`Bakgrunn: ${S.alder?S.alder+' år':'Alder ikke oppgitt'}${S.kjonn?', '+(S.kjonn==='K'?'kvinne':'mann'):''}${S.vekt?', '+S.vekt+' kg':''}${S.cfs?', CFS '+S.cfs:''}${S.bo?', '+S.bo.toLowerCase():''}. Diagnoser: ${S.dx.map(k=>DXN[k]).concat(S.dxFree?[S.dxFree]:[]).join(', ')||'ikke registrert'}.${S.cave?' CAVE: '+S.cave+'.':''}${[S.hoyde&&S.vekt?'BMI '+(num(S.vekt)/Math.pow(num(S.hoyde)/100,2)).toFixed(1).replace('.',','):'',S.kogf?'kognitiv funksjon: '+S.kogf.toLowerCase():'',S.adl?'ADL: '+S.adl.toLowerCase():'',S.adm?'legemidler: '+S.adm.toLowerCase():'',S.alk?'alkohol: '+S.alk.toLowerCase():'',S.roy?'røyk: '+S.roy.toLowerCase():''].filter(Boolean).map((x,i)=>i?x:' '+x[0].toUpperCase()+x.slice(1)).join(', ')}${S.kogf||S.adl||S.adm||S.alk||S.roy||S.hoyde?'.':''}`);
 L.push('');
@@ -906,7 +908,7 @@ function all(){renderRes();save()}
 
 /* ---------- hendelser ---------- */
 $('form').addEventListener('input',e=>{const t=e.target;
-if(t.dataset.k){S[t.dataset.k]=t.value;if(t.dataset.k==='code')renderCases()}
+if(t.dataset.k){S[t.dataset.k]=t.value;if(t.dataset.k==='code'||t.dataset.k==='regdato')renderCases()}
 else if(t.dataset.lab)S.lab[t.dataset.lab]=t.value;
 else if(t.dataset.prev){S.prev=S.prev||{};S.prev[t.dataset.prev]=t.value}
 else if(t.dataset.mf&&t.dataset.mf!=='behov'){const m=S.meds.find(x=>x.id===t.closest('.med').dataset.id);m[t.dataset.mf]=t.value}
@@ -931,7 +933,7 @@ $('medlist').innerHTML=D.flatMap(d=>[d.n].concat(d.b.split(',').map(x=>x.trim().
 $('pv').addEventListener('change',e=>{const id=e.target.dataset.vis;if(id){if(e.target.checked)delete S.excl[id];else S.excl[id]=1;save()}});
 $('pv').addEventListener('input',e=>{if(e.target.id==='notes'){S.notes=e.target.value;save()}});
 $('pv').addEventListener('click',async e=>{if(e.target.id!=='copy')return;const R=analyze(),C=R.C;
-const lines=['Forberedelse til legevisitt – legemiddelgjennomgang',`${S.alder||'?'} år, ${S.kjonn==='K'?'kvinne':S.kjonn==='M'?'mann':'?'}, ${S.vekt||'?'} kg${S.cfs?', CFS '+S.cfs:''}`,
+const lines=['Forberedelse til legevisitt – legemiddelgjennomgang'+(S.regdato?`, registrert ${S.regdato.split('-').reverse().join('.')}`:''),`${S.alder||'?'} år, ${S.kjonn==='K'?'kvinne':S.kjonn==='M'?'mann':'?'}, ${S.vekt||'?'} kg${S.cfs?', CFS '+S.cfs:''}`,
 C.nyre!=null?`${C.src} ${C.nyre} mL/min. ACB-skår ${R.acb}.`:`ACB-skår ${R.acb}.`,'Diagnoser: '+(S.dx.map(k=>DXN[k]).concat(S.dxFree?[S.dxFree]:[]).join(', ')||'–'),
 'Legemidler: '+S.meds.map(m=>(m.key||m.name)+(m.dose?' '+m.dose:'')+(m.behov?' (behov)':'')).join('; '),'','Problemstillinger:'];
 R.F.filter(f=>f.q&&!S.excl[f.id]).forEach((f,i)=>lines.push(`${i+1}. ${f.q}${f.lvl>0?' ['+f.t+']':''}`));
