@@ -50,6 +50,15 @@ button.sm{min-height:36px;padding:4px 10px;font-size:14px}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;user-select:none;min-height:36px;background:var(--bg)}
 .chip input{width:auto;min-height:0;margin:0}
 .chip.on{background:var(--band);color:#fff;border-color:var(--band)}
+.frail{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card)}
+.frail>summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.frail h3{font-size:16px;margin:14px 0 6px}
+.frail details{margin:6px 0;border-top:1px solid var(--line);padding-top:6px}
+.frail details>summary{cursor:pointer;font-weight:600;font-size:15px}
+.frail ol,.frail ul{margin:6px 0;padding-left:22px;font-size:14px}
+.frail li{margin:3px 0}
+.frq{display:grid;gap:8px}
+.frq label{font-weight:400}
 .calc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pill{background:var(--card);border-radius:8px;padding:6px 10px;font-size:14px}
 .pill b{font-size:18px}
@@ -114,9 +123,74 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <div><label for="kjonn">Kjønn</label><select id="kjonn" data-k="kjonn"><option value="">–</option><option value="K">Kvinne</option><option value="M">Mann</option></select></div>
 <div><label for="vekt">Vekt (kg)</label><input id="vekt" data-k="vekt" type="number" inputmode="decimal"></div>
 <div><label for="hoyde">Høyde (cm)</label><input id="hoyde" data-k="hoyde" type="number" inputmode="decimal"></div>
-<div><label for="cfs">Skrøpelighet (CFS 1–9)</label><select id="cfs" data-k="cfs"><option value="">–</option><option value="3">1–3 Sprek</option><option value="4">4 Sårbar</option><option value="5">5 Lett skrøpelig</option><option value="6">6 Moderat skrøpelig</option><option value="7">7 Alvorlig skrøpelig</option><option value="8">8 Svært alvorlig</option><option value="9">9 Terminal</option></select></div>
+<div><label for="cfs">Skrøpelighet (CFS 1–9)</label><select id="cfs" data-k="cfs"><option value="">–</option><option value="1">1 Veldig sprek</option><option value="2">2 Sprek</option><option value="3">3 Klarer seg bra</option><option value="4">4 Svært mild skrøpelighet</option><option value="5">5 Mild skrøpelighet</option><option value="6">6 Moderat skrøpelighet</option><option value="7">7 Alvorlig skrøpelighet</option><option value="8">8 Svært alvorlig skrøpelighet</option><option value="9">9 Terminalt syk</option></select></div>
 <div><label for="bo">Bosted</label><select id="bo" data-k="bo"><option value="">–</option><option>Sykehjem langtid</option><option>Sykehjem korttid</option><option>Hjemmetjeneste</option><option>Sykehus</option></select></div>
 </div>
+<details class="frail" id="frail"><summary>Hjelp til å vurdere skrøpelighet: veileder og kalkulator</summary>
+<p class="note">Skår slik pasienten fungerte <b>for 2 uker siden</b> hvis pasienten er akutt syk nå. Kombiner det pasienten forteller med opplysninger fra pårørende og egne observasjoner. CFS er bare validert fra 65 år.</p>
+<h3>1. CFS-veileder</h3>
+<div class="frq">
+<div><label for="fr-term">Forventet levetid under 6 måneder (terminal sykdom)?</label><select id="fr-term" data-fr="term"><option value="">–</option><option value="n">Nei</option><option value="j">Ja</option></select></div>
+<div><label for="fr-pers">Helt avhengig av hjelp til personlig stell, av fysisk eller kognitiv årsak?</label><select id="fr-pers" data-fr="pers"><option value="">–</option><option value="n">Nei</option><option value="j">Ja</option></select></div>
+<div id="fr-endw"><label for="fr-end">Nærmer seg livets slutt, og kommer seg vanligvis ikke igjen selv etter lett sykdom?</label><select id="fr-end" data-fr="end"><option value="">–</option><option value="n">Nei, fremstår stabil</option><option value="j">Ja</option></select></div>
+<div><label for="fr-badl">Trenger hjelp til alle aktiviteter ute og til å stelle hjemmet? Har inne ofte problemer med trapper, trenger hjelp til dusj og kanskje litt hjelp til påkledning?</label><select id="fr-badl" data-fr="badl"><option value="">–</option><option value="n">Nei</option><option value="j">Ja</option></select></div>
+<div><label for="fr-iadl">Trenger hjelp til mer krevende gjøremål: økonomi, transport, tungt husarbeid, handle, lage mat eller håndtere medisiner?</label><select id="fr-iadl" data-fr="iadl"><option value="">–</option><option value="n">Nei</option><option value="j">Ja</option></select></div>
+<div><label for="fr-sym">Begrenser symptomer aktiviteten? Klager pasienten over å være langsom eller sliten i løpet av dagen?</label><select id="fr-sym" data-fr="sym"><option value="">–</option><option value="n">Nei</option><option value="j">Ja</option></select></div>
+<div><label for="fr-akt">Aktivitetsnivå når ingen av spørsmålene over gjelder</label><select id="fr-akt" data-fr="akt"><option value="">–</option><option value="1">Trener regelmessig, blant de sprekeste i sin alder</option><option value="2">Ingen aktive sykdomssymptomer, aktiv av og til</option><option value="3">Velkontrollerte sykdommer, ikke aktiv utover vanlig gange</option></select></div>
+</div>
+<div class="calc" id="fr-cfsres"></div>
+<h3>2. Fire meter gangtest</h3>
+<p class="note">Tid i sekunder for å gå 4 meter i vanlig tempo, med vanlig ganghjelpemiddel. Under 0,8 m/s regnes som langsom gange (anbefalt grense 0,6–0,8 m/s).</p>
+<div class="grid"><div><label for="fr-gang">Tid på 4 meter (sekunder)</label><input id="fr-gang" data-fr="gang" inputmode="decimal"></div></div>
+<div class="calc" id="fr-gangres"></div>
+<h3>3. Frieds kriterier (fysisk skrøpelighet)</h3>
+<div class="frq" id="fr-fried"></div>
+<div class="calc" id="fr-friedres"></div>
+<h3>Hjelpetekst</h3>
+<details><summary>Beskrivelse av CFS 1–9</summary><ol>
+<li><b>Veldig sprek:</b> robuste, aktive, energiske og motiverte. Trener gjerne regelmessig og er blant de sprekeste i sin aldersgruppe.</li>
+<li><b>Sprek:</b> ingen aktive sykdomssymptomer, men mindre spreke enn kategori 1. Kan være veldig aktive av og til, for eksempel sesongbasert.</li>
+<li><b>Klarer seg bra:</b> velkontrollerte medisinske problemer, selv om de kan ha symptomer av og til. Ikke regelmessig aktive utover vanlig gange.</li>
+<li><b>Svært mild skrøpelighet</b> (tidligere «sårbar»): overgang fra å være helt selvhjulpen. Ikke avhengig av daglig hjelp, men symptomer begrenser aktiviteten. Klager ofte over at de er langsomme eller trøtte i løpet av dagen.</li>
+<li><b>Mild skrøpelighet:</b> tydeligere langsomme og trenger hjelp til komplekse aktiviteter som økonomi, transport og tungt husarbeid. Får gradvis problemer med å handle, gå ut alene, lage mat, håndtere medisiner og lett husarbeid.</li>
+<li><b>Moderat skrøpelighet:</b> trenger hjelp til alle aktiviteter utendørs og til å stelle hjemmet. Inne ofte problemer med trapper, trenger hjelp til bading eller dusj og kanskje litt hjelp til påkledning.</li>
+<li><b>Alvorlig skrøpelighet:</b> helt avhengig av hjelp til personlig stell, uansett fysisk eller kognitiv årsak. Fremstår likevel stabile og uten høy risiko for å dø innen 6 måneder.</li>
+<li><b>Svært alvorlig skrøpelighet:</b> helt avhengig av hjelp til personlig stell og nærmer seg livets slutt. Kommer seg vanligvis ikke igjen selv etter lett sykdom.</li>
+<li><b>Terminalt syk:</b> nærmer seg livets slutt, med forventet levetid under 6 måneder, uten å ha alvorlig skrøpelighet ellers. Mange kan være fysisk aktive til de er svært nær døden.</li>
+</ol></details>
+<details><summary>Gode råd når du skårer CFS</summary><ul>
+<li>Det handler om utgangspunktet: ved akutt sykdom skårer du hvordan pasienten fungerte for 2 uker siden.</li>
+<li>Ta en grundig sykehistorie. Skrøpelighet skal observeres, beskrives og måles, ikke gjettes.</li>
+<li>Stol på pasienten, men bekreft opplysningene med pårørende eller omsorgspersoner.</li>
+<li>Bare for personer fra 65 år. Ikke validert ved stabil sykdom i ett organsystem, psykisk utviklingshemming, rus eller psykiatri.</li>
+<li>Terminalt syke (CFS 9): at pasienten er døende trumfer vurderingen av utgangspunktet.</li>
+<li>Sykdom gir ikke automatisk CFS 3. Er pasienten aktiv, selvhjulpen og uten plager, kan det være CFS 1 eller 2.</li>
+<li>Ikke glem de «sårbare» (CFS 4): selvhjulpne, men langsomme, stillesittende og med dårlig symptomkontroll.</li>
+<li>Se etter endring i funksjon. Den som aldri har gjort en oppgave, for eksempel økonomi, er ikke hjelpetrengende for den.</li>
+<li>Bruk skåren som del av en helhetsvurdering og som grunnlag for tiltak, ikke til å tildele eller avslå tjenester alene.</li>
+</ul></details>
+<details><summary>CFS ved demens</summary><p class="note">Graden av skrøpelighet følger vanligvis graden av demens. Mild demens tilsvarer ofte CFS 5: glemmer detaljer om nylige hendelser, gjentar spørsmål, trekker seg sosialt. Moderat demens tilsvarer ofte CFS 6: korttidsminnet er svært svekket, klarer egenomsorg med veiledning. Alvorlig demens tilsvarer ofte CFS 7: trenger hjelp til all egenomsorg. Svært alvorlig demens tilsvarer ofte CFS 8: ofte sengeliggende og har mistet mye av språket. Vet du ikke hvor alvorlig demensen er, skårer du CFS som vanlig.</p></details>
+<details><summary>Tegn på skrøpelighet du kan se etter</summary><ul>
+<li>Fem vanlige skrøpelighetssyndromer: fall, nedsatt mobilitet («går ikke lenger»), delirium eller økende forvirring, ny eller verre inkontinens, og skader av legemidler.</li>
+<li>Ufrivillig vekttap og nedsatt matlyst, langsom gange, svakhet, utmattelse, lavt aktivitetsnivå, fallfrykt.</li>
+<li>Økt hjelpebehov, hyppige innleggelser, polyfarmasi, ensomhet, angst og depresjon.</li>
+<li>Skrøpelighet bør alltid vurderes ved uventet fall i helse og funksjon hos personer over 65 år.</li>
+</ul></details>
+<details><summary>Hvorfor skrøpelighet betyr noe for legemiddelgjennomgangen</summary><ul>
+<li>Skrøpelige har mindre reservekapasitet og større risiko for bivirkninger, forverring av sykdom, innleggelser og død ved akutt sykdom.</li>
+<li>Utover seks legemidler øker dødeligheten med om lag 3–4 % per ekstra legemiddel. Legemidler med antikolinerg virkning er særlig uheldige.</li>
+<li>Ved påvist skrøpelighet bør nedtrapping av legemidler alltid vurderes (Legemiddelhåndboka G24).</li>
+<li>Verktøyet bruker CFS i reglene: CFS 6 eller mer regnes som skrøpelig, og ved CFS 7 eller mer brukes STOPPFrail-kriteriene.</li>
+<li>Effektive tiltak: styrketrening og fysisk aktivitet, god ernæring med nok protein, sosial kontakt og målrettet avmedisinering.</li>
+</ul></details>
+<details><summary>Kilder</summary><ul>
+<li>Clinical Frailty Scale, norsk versjon 2.0, og «Gode råd til deg som bruker CFS». Rockwood K et al., oversatt av Rostoft S, Engstad TT, Sjøbø B, Flaatten H. Den norske legeforening.</li>
+<li>Østby L, Kristiansen I, Gunnes S. Skrøpelighet kan oppdages tidligere ved å bruke kartleggingsverktøyet CFS. Sykepleien 2023;111(93526).</li>
+<li>Grimsmo A. Samarbeid om skrøpelige eldre i helsefellesskap. KS, 2022.</li>
+<li>Kyrdalen IL et al. Prevalence and future estimates of frailty and pre-frailty in Norway: the HUNT study. Aging Clin Exp Res 2024;36:188.</li>
+<li>British Geriatrics Society. Frailty briefing, februar 2025.</li>
+</ul></details>
+</details>
 <div class="grid" style="margin-top:10px">
 <div><label for="adm">Legemiddeladministrasjon</label><select id="adm" data-k="adm"><option value="">–</option><option>Tar selv</option><option>Dosett (selv)</option><option>Dosett fylt av hjemmetjenesten</option><option>Multidose</option><option>Personalet gir alt</option></select></div>
 <div><label for="alk">Alkohol</label><select id="alk" data-k="alk"><option value="">–</option><option>Ingen</option><option>Lite/av og til</option><option>Daglig/mye</option></select></div>
@@ -201,7 +275,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v14.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v15.</p>
 </footer>
 
 <script>
@@ -388,7 +462,25 @@ const D=[
 ].map(([n,b,g,a,o])=>Object.assign({n,b,g,a},o||{}));
 const byName={};D.forEach(d=>{byName[d.n.toLowerCase()]=d;d.b.split(',').forEach(x=>{const k=x.trim().toLowerCase().replace(/\s*\(.*\)/,'');if(k)byName[k]=byName[k]||d})});
 
+const FRIED=[['vekt','Ufrivillig vekttap: mer enn 4,5 kg eller over 5 % av vekten siste år'],['utm','Utmattelse: pasienten opplever at alt er et slit eller at hen ikke kommer i gang'],['grep','Svak gripestyrke (målt, eller tydelig svak håndkraft)'],['gang','Langsom gange (under 0,8 m/s på gangtesten)'],['akt','Lavt fysisk aktivitetsnivå']];
+const CFSN=['','Veldig sprek','Sprek','Klarer seg bra','Svært mild skrøpelighet','Mild skrøpelighet','Moderat skrøpelighet','Alvorlig skrøpelighet','Svært alvorlig skrøpelighet','Terminalt syk'];
+function frailCalc(){const f=S.fr||{};const J=k=>f[k]==='j';let cfs=null,why='';
+if(J('pers')){cfs=J('end')?8:7}else if(J('term'))cfs=9;else if(J('badl'))cfs=6;else if(J('iadl'))cfs=5;else if(J('sym'))cfs=4;
+else if(f.akt)cfs=+f.akt;else if(['term','pers','badl','iadl','sym'].every(k=>f[k]==='n'))cfs=3;
+const sek=num(f.gang),ms=sek>0?4/sek:null,slow=ms!=null&&ms<0.8;
+const fc=FRIED.filter(([k])=>k==='gang'?(slow||f['fr_gang']):f['fr_'+k]).length,fany=FRIED.some(([k])=>f['fr_'+k]!=null)||ms!=null;
+return{cfs,ms,slow,fc,fany,fcat:fc>=3?'skrøpelig':fc>=1?'pre-skrøpelig':'robust'}}
+function renderFrail(){const f=S.fr||{};document.querySelectorAll('[data-fr]').forEach(el=>{el.value=f[el.dataset.fr]??''});
+$('fr-endw').hidden=f.pers!=='j';
+$('fr-fried').innerHTML=FRIED.map(([k,t])=>`<label class="chip${f['fr_'+k]?' on':''}"><input type="checkbox" data-frc="${k}"${f['fr_'+k]?' checked':''}> ${t}</label>`).join('');
+updFrail()}
+function updFrail(){const r=frailCalc(),cur=num(S.cfs);
+$('fr-cfsres').innerHTML=r.cfs?`<span class="pill">Foreslått <b>CFS ${r.cfs}</b> · ${CFSN[r.cfs]}</span>${cur!==r.cfs?`<button class="sm" id="fr-use">Bruk CFS ${r.cfs}</button>`:'<span class="note">Samme som i feltet over.</span>'}${num(S.alder)!=null&&num(S.alder)<65?'<span class="note">Obs: CFS er ikke validert under 65 år.</span>':''}${S.kogf==='Moderat/alvorlig svikt'&&r.cfs<6?'<span class="note">Obs: moderat eller alvorlig demens tilsvarer ofte CFS 6–7.</span>':''}`:'<span class="note">Svar på spørsmålene ovenfra og ned.</span>';
+$('fr-gangres').innerHTML=r.ms!=null?`<span class="pill">Ganghastighet <b>${r.ms.toFixed(2).replace('.',',')} m/s</b> · ${r.slow?'langsom':'ikke langsom'}</span>`:'';
+const gc=document.querySelector('[data-frc="gang"]');if(gc&&r.slow){gc.checked=true;gc.parentNode.classList.add('on')}
+$('fr-friedres').innerHTML=r.fany?`<span class="pill"><b>${r.fc} av 5</b> kriterier · ${r.fcat}</span><span class="note">0 = robust, 1–2 = pre-skrøpelig, 3 eller flere = skrøpelig.</span>`:''}
 const SRC={
+cfs:['Clinical Frailty Scale (Legeforeningen)','https://www.legeforeningen.no/contentassets/21ef25cf569d44749573de21a8d6b043/cfs_norsk_horisontal_2021.pdf'],
 dmp:['DMP sjekkliste','https://www.dmp.no/globalassets/documents/bivirkninger-og-sikkerhet/rad-til-helsepersonell/legemiddelgjennomgang/sjekkliste-for-legemiddelgjennomgang.pdf'],
 lmh:['Legemiddelhåndboka G24','https://www.legemiddelhandboka.no/'],
 mb:['Metodebok sykehjemsmedisin','https://www.metodebok.no/'],
@@ -491,6 +583,8 @@ const fallM=fast.filter(m=>m.g&&m.g.fall),cnsM=fast.filter(m=>m.g&&m.g.cns);
 if(cnsM.length>=3)add(3,'Fallrisiko',`${cnsM.length} CNS-aktive legemidler`,`${nm(cnsM)}. Tre eller flere CNS-aktive legemidler øker risikoen for fall og forvirring (STOPP).`,'Kan noen av de CNS-aktive legemidlene trappes ned?',['lmh','trapp']);
 if((dx('fall')||sym('fall')||sym('svim')||sym('orto'))&&fallM.length&&mfsScore()<45)add(3,'Fallrisiko','Fall/svimmelhet og fallrisikolegemidler',`Pasienten har fall eller svimmelhet og bruker ${nm(fallM)} (STOPPFall).`,'Kan fallrisikolegemidler reduseres? Bør BT måles liggende og stående?',['lmh']);
 
+{const r=frailCalc();if(!S.cfs&&(r.cfs||r.fc>=3))add(1,'Skrøpelighet',r.cfs?`CFS ${r.cfs} foreslått, men ikke satt`:`${r.fc} av 5 Frieds kriterier, CFS ikke satt`,'Skrøpelighetsgraden styrer flere av reglene (STOPPFrail, behandlingsmål).','Er vi enige om skrøpelighetsgrad (CFS), og hva betyr den for behandlingsmålene?',['cfs']);
+if(r.slow&&num(S.cfs)!=null&&num(S.cfs)<=3)add(1,'Skrøpelighet',`Langsom gange (${r.ms.toFixed(2).replace('.',',')} m/s) ved CFS ${S.cfs}`,'Langsom gange tyder på skrøpelighet. Vurder om CFS-skåren er for lav.',null,['cfs'])}
 {const ms=mfsScore();const tap=fallM.filter(m=>['benzo','z','ap','aph','opi','opiw','ssri','snri','mirt','tca'].includes(m.gk));if(ms>=45)add(3,'Fallrisiko',`Høy fallrisiko (Morse ${ms})`,`${fallM.length?'Fallrisikolegemidler (STOPPFall): '+nm(fallM)+'.':'Ingen kjente fallrisikolegemidler registrert.'}${tap.length?' Må vanligvis trappes gradvis ned: '+nm(tap)+'.':''} Ved høy fallrisiko bør legemidler, ortostatisk BT, syn, vitamin D og tiltak (hoftebeskytter, sensor, fysioterapi) vurderes.`,'Hvilke legemidler kan endres for å redusere fallrisikoen? Bør BT måles liggende/stående?',['lmh','mb'],'mfs');
 else if(ms>=25&&fallM.length)add(2,'Fallrisiko',`Moderat fallrisiko (Morse ${ms})`,`Fallrisikolegemidler: ${nm(fallM)}.`,'Kan noen av fallrisikolegemidlene reduseres?',['lmh'],'mfs')}
 
@@ -816,6 +910,7 @@ $('showprev').checked=!!S.showPrev;
 $('dx').innerHTML=DX.map(([k,t])=>`<label class="chip${S.dx.includes(k)?' on':''}"><input type="checkbox" data-dx="${k}"${S.dx.includes(k)?' checked':''}>${t}</label>`).join('');
 $('sym').innerHTML=SYM.map(([k,t])=>`<label class="chip${S.sym.includes(k)?' on':''}"><input type="checkbox" data-sym="${k}"${S.sym.includes(k)?' checked':''}>${t}</label>`).join('');
 $('news').innerHTML=NEWSF.map(([k,t,u])=>`<div><label for="lab-${k}">${t} <span style="font-weight:400">(${u})</span></label><input id="lab-${k}" data-lab="${k}" inputmode="decimal" value="${esc(S.lab[k]??'')}"></div>`).join('')+NEWSS.map(([k,t,o])=>`<div><label for="lab-${k}">${t}</label><select id="lab-${k}" data-lab="${k}">${o.map(([v,l])=>`<option value="${v}"${(S.lab[k]||o[0][0])===v?' selected':''}>${l}</option>`).join('')}</select></div>`).join('');
+renderFrail();
 $('mfs').innerHTML=MFS.map(([k,t,o])=>`<div><label for="mfs-${k}">${t}</label><select id="mfs-${k}" data-mfs="${k}">${o.map(([v,l])=>`<option value="${v}"${mfsVal(k)===v?' selected':''}>${l} (${v})</option>`).join('')}</select></div>`).join('');
 $('prep').innerHTML=PREP.map((t,i)=>`<label><input type="checkbox" data-prep="${i}"${S.prep[i]?' checked':''}>${t}</label>`).join('');
 renderMeds();renderCases();
@@ -867,6 +962,7 @@ const L=[];
 L.push('Forberedelse til legevisitt – legemiddelgjennomgang'+(S.regdato?`, registrert ${S.regdato.split('-').reverse().join('.')}`:'')+(S.lab.labdato?` (blodprøver ${S.lab.labdato})`:''));
 L.push('');
 L.push(`Bakgrunn: ${S.alder?S.alder+' år':'Alder ikke oppgitt'}${S.kjonn?', '+(S.kjonn==='K'?'kvinne':'mann'):''}${S.vekt?', '+S.vekt+' kg':''}${S.cfs?', CFS '+S.cfs:''}${S.bo?', '+S.bo.toLowerCase():''}. Diagnoser: ${S.dx.map(k=>DXN[k]).concat(S.dxFree?[S.dxFree]:[]).join(', ')||'ikke registrert'}.${S.cave?' CAVE: '+S.cave+'.':''}${[S.hoyde&&S.vekt?'BMI '+(num(S.vekt)/Math.pow(num(S.hoyde)/100,2)).toFixed(1).replace('.',','):'',S.kogf?'kognitiv funksjon: '+S.kogf.toLowerCase():'',S.adl?'ADL: '+S.adl.toLowerCase():'',S.adm?'legemidler: '+S.adm.toLowerCase():'',S.alk?'alkohol: '+S.alk.toLowerCase():'',S.roy?'røyk: '+S.roy.toLowerCase():''].filter(Boolean).map((x,i)=>i?x:' '+x[0].toUpperCase()+x.slice(1)).join(', ')}${S.kogf||S.adl||S.adm||S.alk||S.roy||S.hoyde?'.':''}`);
+{const r=frailCalc();const p=[];if(r.cfs&&String(r.cfs)!==String(S.cfs||''))p.push(`CFS-veileder foreslår ${r.cfs}`);if(r.ms!=null)p.push(`4 m gangtest ${r.ms.toFixed(2).replace('.',',')} m/s${r.slow?' (langsom)':''}`);if(r.fany)p.push(`Frieds kriterier ${r.fc}/5 (${r.fcat})`);if(S.cfs||p.length)L.push('Skrøpelighet: '+[S.cfs?`CFS ${S.cfs} (${CFSN[+S.cfs]})`:'',...p].filter(Boolean).join(', ')+'.')}
 L.push('');
 L.push(`Legemiddelsamstemming: ${fast} faste og ${beh} behovslegemidler registrert.${prepDone.length?' Utført: '+prepDone.join('; ').toLowerCase()+'.':''}${prepMiss.length&&prepDone.length?' Gjenstår: '+prepMiss.join('; ').toLowerCase()+'.':''}${!prepDone.length?' Sjekkpunktene for samstemming er ikke krysset av.':''}`);
 L.push('');
@@ -908,8 +1004,9 @@ function all(){renderRes();save()}
 
 /* ---------- hendelser ---------- */
 $('form').addEventListener('input',e=>{const t=e.target;
-if(t.dataset.k){S[t.dataset.k]=t.value;if(t.dataset.k==='code'||t.dataset.k==='regdato')renderCases()}
+if(t.dataset.k){S[t.dataset.k]=t.value;if(t.dataset.k==='code'||t.dataset.k==='regdato')renderCases();if(['cfs','alder','kogf'].includes(t.dataset.k))updFrail()}
 else if(t.dataset.lab)S.lab[t.dataset.lab]=t.value;
+else if(t.dataset.fr){S.fr=S.fr||{};S.fr[t.dataset.fr]=t.value;if(t.dataset.fr==='pers')$('fr-endw').hidden=t.value!=='j';updFrail()}
 else if(t.dataset.prev){S.prev=S.prev||{};S.prev[t.dataset.prev]=t.value}
 else if(t.dataset.mf&&t.dataset.mf!=='behov'){const m=S.meds.find(x=>x.id===t.closest('.med').dataset.id);m[t.dataset.mf]=t.value}
 else return;all()});
@@ -918,8 +1015,10 @@ if(t.dataset.dx){S.dx=t.checked?[...S.dx,t.dataset.dx]:S.dx.filter(x=>x!==t.data
 else if(t.dataset.sym){S.sym=t.checked?[...S.sym,t.dataset.sym]:S.sym.filter(x=>x!==t.dataset.sym);t.parentNode.classList.toggle('on',t.checked)}
 else if(t.dataset.prep!=null)S.prep[t.dataset.prep]=t.checked;
 else if(t.dataset.mfs){S.mfs=S.mfs||{};S.mfs[t.dataset.mfs]=t.value}
+else if(t.dataset.frc){S.fr=S.fr||{};S.fr['fr_'+t.dataset.frc]=t.checked;t.parentNode.classList.toggle('on',t.checked);updFrail()}
 else if(t.dataset.mf==='behov'){const m=S.meds.find(x=>x.id===t.closest('.med').dataset.id);m.behov=t.checked;t.parentNode.classList.toggle('on',t.checked)}
 else return;all()});
+$('frail').addEventListener('click',e=>{if(e.target.id!=='fr-use')return;const r=frailCalc();if(!r.cfs)return;S.cfs=String(r.cfs);$('cfs').value=S.cfs;updFrail();all()});
 $('meds').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;S.meds=S.meds.filter(m=>m.id!==id);renderMeds();all()});
 function findDrug(v){const l=v.toLowerCase().trim();return byName[l]||byName[l.split(/[\s(]/)[0]]||D.find(x=>l.includes(x.n.toLowerCase()))||null}
 function addMed(){const v=$('medin').value.trim();if(!v)return;const l=v.toLowerCase();
