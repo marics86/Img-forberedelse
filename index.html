@@ -368,7 +368,7 @@ Legemiddelhåndboka: <a href="https://www.legemiddelhandboka.no/spesielle-pasien
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v30.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v31.</p>
 </footer>
 
 <script>
@@ -1287,7 +1287,9 @@ S.meds.push({id:'m'+Date.now(),name:o?o.name:v,key:d?d.n:null,str:o&&o.str?o.str
 const last=[...$('meds').querySelectorAll('.med')].pop()?.querySelector('[data-mf=str]');if(last)last.focus()}
 $('medadd').addEventListener('click',addMed);
 $('medin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addMed()}});
-$('medlist').innerHTML=Object.keys(OPT).map(x=>`<option value="${esc(x)}">`).join('');
+const OPTK=Object.keys(OPT);let medq='';
+$('medin').addEventListener('input',()=>{const q=$('medin').value.trim().toLowerCase();const k=q.length>=3?q:'';if(k===medq)return;medq=k;
+$('medlist').innerHTML=k?OPTK.filter(x=>{const l=x.toLowerCase();return l.startsWith(k)||l.split(/[\s(/+]+/).some(w=>w.startsWith(k))}).sort((a,b)=>(b.toLowerCase().startsWith(k))-(a.toLowerCase().startsWith(k))||a.localeCompare(b,'nb')).slice(0,80).map(x=>`<option value="${esc(x)}">`).join(''):''});
 ['f','v','m','b'].forEach(k=>$('tab-'+k).addEventListener('click',()=>{['f','v','m','b'].forEach(j=>{$('tab-'+j).setAttribute('aria-selected',j===k);$('p'+j).classList.toggle('hide',j!==k)})}));
 $('pv').addEventListener('change',e=>{const id=e.target.dataset.vis;if(id){if(e.target.checked)delete S.excl[id];else S.excl[id]=1;save()}});
 $('pv').addEventListener('input',e=>{if(e.target.id==='notes'){S.notes=e.target.value;save()}});
