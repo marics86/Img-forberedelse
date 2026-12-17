@@ -31,7 +31,8 @@ header p{margin:0;max-width:70ch;opacity:.9}
 .bar select,.bar input{background:#ffffff1a;color:#fff;border:1px solid #ffffff55}
 .bar select option{color:#10233d}
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:20px 16px 60px}
-@media(min-width:1000px){main{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}#res{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}}
+main>.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
+@media(min-width:1000px){main>.cols{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}#res{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}}
 section{margin-bottom:26px}
 h2{font-size:22px;margin:0 0 10px;line-height:1.15}
 h3{font-size:17px;margin:16px 0 6px}
@@ -159,6 +160,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 </div></header>
 
 <main>
+<div class="cols">
 <div id="form">
 <section class="modes sc" style="--sc:var(--c-jr);--sb:var(--b-jr)">
 <h2>Hva vil du gjøre?</h2>
@@ -387,6 +389,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <div id="pm" class="hide"></div>
 <div id="pb" class="hide"></div>
 </div>
+</div>
 <section id="journal" class="sc" style="grid-column:1/-1;margin:0;--sc:var(--c-jr);--sb:var(--b-jr)">
 <h2>Forslag til sykepleiejournal</h2>
 <p class="note">Teksten lages fra det som er lagt inn og krysset av over. Rediger fritt før du kopierer; den lages på nytt når du endrer data i verktøyet.</p>
@@ -403,7 +406,7 @@ Legemiddelhåndboka: <a href="https://www.legemiddelhandboka.no/spesielle-pasien
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v33.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v34.</p>
 </footer>
 
 <script>
