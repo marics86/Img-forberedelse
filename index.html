@@ -93,6 +93,15 @@ button.sm{min-height:36px;padding:4px 10px;font-size:14px}
 .sum b{display:block;font-size:30px;line-height:1}
 .sum .r{background:var(--redbg);color:var(--red)}.sum .a{background:var(--ambbg);color:var(--amb)}
 .vis li{margin-bottom:8px}
+:root{--c-pas:light-dark(#0f766e,#5ccfc1);--b-pas:light-dark(#e7f5f3,#0f2a2a);--c-ba:light-dark(#6b3fa0,#c4a3ef);--b-ba:light-dark(#f3edf9,#241a35);--c-lab:light-dark(#a23b72,#f08fc0);--b-lab:light-dark(#fbeef4,#33182a);--c-dx:light-dark(#2e7d32,#8fd694);--b-dx:light-dark(#ebf5eb,#152a17);--c-lm:light-dark(#3949ab,#a7b3f5);--b-lm:light-dark(#eef0fb,#191f3d);--c-obs:light-dark(#8d5a2b,#e0b088);--b-obs:light-dark(#f7f0e8,#2e2117);--c-fall:light-dark(#5d6b1e,#c5d27a);--b-fall:light-dark(#f2f4e4,#23270f);--c-sam:light-dark(#475569,#b4c0d0);--b-sam:light-dark(#eef1f5,#1c232d);--c-jr:light-dark(#12355b,#9cc3ee);--b-jr:light-dark(#eaf0f7,#13233a);--c-gen:light-dark(#475569,#b4c0d0);--b-gen:light-dark(#eef1f5,#1c232d);--c-ind:var(--c-dx);--c-sykd:var(--c-lm);--c-avm:var(--c-pas);--c-dose:var(--c-sam);--c-int:var(--c-lm);--c-prn:var(--c-obs);}
+section.sc{background:var(--sb);border:1px solid color-mix(in srgb,var(--sc) 30%,transparent);border-radius:12px;padding:0 14px 14px;overflow:hidden}
+section.sc>h2{background:var(--sc);color:light-dark(#fff,#0d1a2b);margin:0 -14px 12px;padding:10px 14px;font-size:20px}
+section.sc input,section.sc select,section.sc textarea{background:light-dark(#fff,#0d1a2b)}
+section.sc .frail{background:light-dark(#fff,#0d1a2b);border:1px dashed var(--sc)}
+section.sc .frail>summary{color:var(--sc)}
+section.sc .frail>summary::before{content:"ⓘ";margin-right:8px;font-size:18px}
+.grp{border-bottom:3px solid var(--sc,var(--line));padding-left:8px;border-left:6px solid var(--sc,var(--line))}
+
 .vis label{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-weight:400;font-size:15px}
 .vis input{width:22px;min-height:22px;flex:none;margin-top:2px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
@@ -130,7 +139,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <select id="mode" aria-label="Velg type gjennomgang"><option value="ind">Legemidler mot diagnoser</option><option value="frail">Skrøpelighet og avmedisinering</option><option value="full">Full kartlegging</option></select>
 <p class="note" id="modedesc" style="margin:8px 0 0"></p>
 </section>
-<section data-modes="ind frail full">
+<section data-modes="ind frail full" class="sc" style="--sc:var(--c-pas);--sb:var(--b-pas)">
 <h2>Pasient</h2>
 <div class="grid">
 <div><label for="code">Anonym kode</label><input id="code" data-k="code" placeholder="f.eks. Rom 123"></div>
@@ -217,7 +226,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <div style="margin-top:10px"><label for="cave">CAVE / kjente legemiddelreaksjoner</label><input id="cave" data-k="cave"></div>
 </section>
 
-<section data-modes="frail full" id="basec">
+<section data-modes="frail full" id="basec" class="sc" style="--sc:var(--c-ba);--sb:var(--b-ba)">
 <h2>Behandlingsavklaring</h2>
 <p class="note">Behandlingsmål, behandlingsnivå og HLR-status, etter Helsedirektoratets veileder om behandlingsavklaringer (mai 2026). Det er behandlende lege som beslutter. Under oppholdet er det legen på avdelingen. Sykepleier kartlegger hva som finnes og hva som mangler, og formidler pasientens ønsker.</p>
 <div class="grid" id="ba"></div>
@@ -275,7 +284,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 </details>
 </section>
 
-<section data-modes="frail full">
+<section data-modes="frail full" class="sc" style="--sc:var(--c-lab);--sb:var(--b-lab)">
 <h2>Blodprøver og målinger</h2>
 <div class="grid" id="labs"></div>
 <div style="margin-top:12px"><label for="xlabsel">Flere prøvesvar</label><select id="xlabsel"></select><p class="note" style="margin:4px 0 0">Prøvene fra rekvisisjonsskjemaet, sortert som på skjemaet. Velg en prøve for å legge til et felt. Referanseområdene er omtrentlige for voksne. Bruk laboratoriets egne referanser.</p></div>
@@ -289,13 +298,13 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <p class="note"><b>eGFR</b> brukes som mål på nyrefunksjonen. Skriv inn eGFR fra laboratoriesvaret, eller la feltet stå tomt, så regnes den ut fra kreatinin, alder og kjønn (CKD-EPI 2021). For noen legemidler, særlig blodfortynnende (DOAK), oppgir preparatomtalen grensene som <b>kreatininclearance (CrCl)</b>. Den regnes ut fra kreatinin, alder, vekt og kjønn (Cockcroft-Gault), og brukes bare for de legemidlene. Hos små og lette eldre kan eGFR vise bedre nyrefunksjon enn den faktiske.</p>
 </section>
 
-<section data-modes="ind frail full">
+<section data-modes="ind frail full" class="sc" style="--sc:var(--c-dx);--sb:var(--b-dx)">
 <h2>Diagnoser</h2>
 <div class="chips" id="dx"></div>
 <div style="margin-top:10px"><label for="dxfree">Andre diagnoser (fritekst)</label><input id="dxfree" data-k="dxFree"></div>
 </section>
 
-<section data-modes="ind frail full">
+<section data-modes="ind frail full" class="sc" style="--sc:var(--c-lm);--sb:var(--b-lm)">
 <h2>Legemidler i bruk</h2>
 <p class="note">Skriv virkestoff eller produktnavn. Kjente legemidler gjenkjennes automatisk; ukjente kan slås opp i Felleskatalogen<span class="ai-only hide"> eller med Claude</span>.</p>
 <div class="add"><input id="medin" list="medlist" placeholder="f.eks. Eliquis, sertralin, Paralgin forte" autocomplete="off"><button class="pri" id="medadd">Legg til</button></div>
@@ -303,21 +312,21 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <div id="meds" style="margin-top:12px"></div>
 </section>
 
-<section data-modes="frail full">
+<section data-modes="frail full" class="sc" style="--sc:var(--c-obs);--sb:var(--b-obs)">
 <h2>Sykepleiers observasjoner</h2>
 <p class="note">Funksjonssvikt som tretthet, kognitiv svikt, delir, svimmelhet, fall og ernæringssvikt kan skyldes legemidler.</p>
 <div class="chips" id="sym"></div>
 <div style="margin-top:10px"><label for="symfree">Andre observasjoner</label><textarea id="symfree" data-k="symFree"></textarea></div>
 </section>
 
-<section data-modes="frail full">
+<section data-modes="frail full" class="sc" style="--sc:var(--c-fall);--sb:var(--b-fall)">
 <h2>Fallrisiko</h2>
 <p class="note">Morse Fall Scale. 0–24 lav, 25–44 moderat, 45 eller mer høy risiko. Svarene foreslås ut fra det som er lagt inn, men du velger selv.</p>
 <div class="grid" id="mfs"></div>
 <div class="calc" id="mfsres"></div>
 </section>
 
-<section data-modes="full">
+<section data-modes="full" class="sc" style="--sc:var(--c-sam);--sb:var(--b-sam)">
 <h2>Legemiddelsamstemming</h2>
 <div class="prep" id="prep"></div>
 </section>
@@ -335,7 +344,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <div id="pm" class="hide"></div>
 <div id="pb" class="hide"></div>
 </div>
-<section id="journal" style="grid-column:1/-1;margin:0">
+<section id="journal" class="sc" style="grid-column:1/-1;margin:0;--sc:var(--c-jr);--sb:var(--b-jr)">
 <h2>Forslag til sykepleiejournal</h2>
 <p class="note">Teksten lages fra det som er lagt inn og krysset av over. Rediger fritt før du kopierer; den lages på nytt når du endrer data i verktøyet.</p>
 <textarea id="jtext" style="min-height:320px;font-size:15px"></textarea>
@@ -351,7 +360,7 @@ Legemiddelhåndboka: <a href="https://www.legemiddelhandboka.no/spesielle-pasien
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v23.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v24.</p>
 </footer>
 
 <script>
@@ -1127,7 +1136,7 @@ const c3=F.filter(f=>f.lvl===3).length,c2=F.filter(f=>f.lvl===2).length;
 {const b=(num(S.vekt)&&num(S.hoyde))?num(S.vekt)/Math.pow(num(S.hoyde)/100,2):null;C.bmi=b}
 $('calc').innerHTML=[C.bmi?`<span class="pill">BMI <b>${C.bmi.toFixed(1).replace('.',',')}</b></span>`:'',C.egfr!=null?`<span class="pill">eGFR <b>${C.egfr}</b>${C.egfrLab?'':' (beregnet)'}</span>`:'',C.crcl!=null?`<span class="pill" title="Kreatininclearance (Cockcroft-Gault): regnes ut fra kreatinin, alder, vekt og kjønn. Brukes i preparatomtalen for blant annet blodfortynnende.">Kreatininclearance <b>${C.crcl}</b> mL/min</span>`:'',`<span class="pill">ACB-skår <b>${R.acb}</b></span>`,`<span class="pill">Faste <b>${S.meds.filter(m=>!m.behov).length}</b> · behov <b>${S.meds.filter(m=>m.behov).length}</b></span>`].join('');
 $('pf').innerHTML=`<div class="sum"><div class="r"><b>${c3}</b>Røde flagg</div><div class="a"><b>${c2}</b>Bør vurderes</div><div><b>${R.acb}</b>ACB-skår</div><div><b>${C.nyre??'–'}</b>${C.src||'Nyre'}</div></div>`+
-`<p class="note">Visning: <b>${MODEN[S.mode||'full']}</b>. Funnene er delt inn i kategorier. Trykk på «Legemiddel» under et funn for å se ønsket effekt og bivirkninger hos eldre.</p>`+(F.length?MODEG[S.mode||'full'].map(k=>GRP.find(g=>g[0]===k)).filter(g=>F.some(f=>catGrp(f.cat)===g[0])).map(g=>{const FF=F.filter(f=>catGrp(f.cat)===g[0]);return`<h3 class="grp">${g[1]} (${FF.length})${g[2]?`<small>${g[2]}</small>`:''}</h3>`+FF.map(f=>`<div class="f l${f.lvl}"><span class="tag ${LV[f.lvl]}">${LN[f.lvl]}</span> <span class="note">${esc(f.cat)}</span><b>${esc(f.t)}</b>${f.d?`<p>${esc(f.d)}</p>`:''}${(()=>{const ms=medsIn(f,R.meds);return lmBox(ms)+(f.src.length||ms.length?`<div class="src">${srcLinks(f.src,f,ms)}</div>`:'')})()}</div>`).join('')}).join(''):'<p class="note">Ingen funn ennå. Legg inn legemidler og diagnoser.</p>')+
+`<p class="note">Visning: <b>${MODEN[S.mode||'full']}</b>. Funnene er delt inn i kategorier. Trykk på «Legemiddel» under et funn for å se ønsket effekt og bivirkninger hos eldre.</p>`+(F.length?MODEG[S.mode||'full'].map(k=>GRP.find(g=>g[0]===k)).filter(g=>F.some(f=>catGrp(f.cat)===g[0])).map(g=>{const FF=F.filter(f=>catGrp(f.cat)===g[0]);return`<h3 class="grp" style="--sc:var(--c-${g[0]})">${g[1]} (${FF.length})${g[2]?`<small>${g[2]}</small>`:''}</h3>`+FF.map(f=>`<div class="f l${f.lvl}"><span class="tag ${LV[f.lvl]}">${LN[f.lvl]}</span> <span class="note">${esc(f.cat)}</span><b>${esc(f.t)}</b>${f.d?`<p>${esc(f.d)}</p>`:''}${(()=>{const ms=medsIn(f,R.meds);return lmBox(ms)+(f.src.length||ms.length?`<div class="src">${srcLinks(f.src,f,ms)}</div>`:'')})()}</div>`).join('')}).join(''):'<p class="note">Ingen funn ennå. Legg inn legemidler og diagnoser.</p>')+
 `<div class="ai hide" id="aibox"><b>Ekstra gjennomgang med Claude</b><p class="note" style="margin:4px 0 8px">Sender bare anonyme data (alder, kjønn, vekt, prøver, diagnoser, legemidler, observasjoner) – aldri kode eller fritekst-CAVE. Svaret kan inneholde feil og må kontrolleres.</p><button class="pri" id="aigo">Be Claude se etter mer</button><div id="aiout" style="margin-top:8px"></div></div>`;
 const V=R.F.filter(f=>f.q);
 $('pv').innerHTML=`<p class="note">Kryss av for det du vil ta opp. Røde flagg står først. Kopier listen og lim inn i journal eller notat.</p><ol class="vis">${V.map(f=>`<li><label><input type="checkbox" data-vis="${esc(f.id)}"${S.excl[f.id]?'':' checked'}><span>${f.lvl===3?'<span class="tag t3">Rødt</span> ':f.lvl===2?'<span class="tag t2">Vurder</span> ':''}${esc(f.q)}${f.lvl>0?` <span class="note">(${esc(f.t)})</span>`:''}</span></label></li>`).join('')}</ol>
