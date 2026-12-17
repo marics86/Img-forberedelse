@@ -93,6 +93,8 @@ button.sm{min-height:36px;padding:4px 10px;font-size:14px}
 .sum b{display:block;font-size:30px;line-height:1}
 .sum .r{background:var(--redbg);color:var(--red)}.sum .a{background:var(--ambbg);color:var(--amb)}
 .vis li{margin-bottom:8px}
+.themebox{float:right;display:flex;align-items:center;gap:6px;margin:0 0 8px 12px;font-size:13px}.themebox label{color:#fff;font-weight:600;font-size:13px}.themebox select{width:auto;min-height:32px;padding:3px 8px;font-size:14px;background:#ffffff1a;color:#fff;border:1px solid #ffffff55}.themebox select option{color:#10233d}
+
 :root{--c-pas:light-dark(#0f766e,#5ccfc1);--b-pas:light-dark(#e7f5f3,#0f2a2a);--c-ba:light-dark(#6b3fa0,#c4a3ef);--b-ba:light-dark(#f3edf9,#241a35);--c-lab:light-dark(#a23b72,#f08fc0);--b-lab:light-dark(#fbeef4,#33182a);--c-dx:light-dark(#2e7d32,#8fd694);--b-dx:light-dark(#ebf5eb,#152a17);--c-lm:light-dark(#3949ab,#a7b3f5);--b-lm:light-dark(#eef0fb,#191f3d);--c-obs:light-dark(#8d5a2b,#e0b088);--b-obs:light-dark(#f7f0e8,#2e2117);--c-fall:light-dark(#5d6b1e,#c5d27a);--b-fall:light-dark(#f2f4e4,#23270f);--c-sam:light-dark(#475569,#b4c0d0);--b-sam:light-dark(#eef1f5,#1c232d);--c-jr:light-dark(#12355b,#9cc3ee);--b-jr:light-dark(#eaf0f7,#13233a);--c-gen:light-dark(#475569,#b4c0d0);--b-gen:light-dark(#eef1f5,#1c232d);--c-ind:var(--c-dx);--c-sykd:var(--c-lm);--c-avm:var(--c-pas);--c-dose:var(--c-sam);--c-int:var(--c-lm);--c-prn:var(--c-obs);}
 section.sc{background:var(--sb);border:1px solid color-mix(in srgb,var(--sc) 30%,transparent);border-radius:12px;padding:0 14px 14px;overflow:hidden}
 section.sc>h2{background:var(--sc);color:light-dark(#fff,#0d1a2b);margin:0 -14px 12px;padding:10px 14px;font-size:20px}
@@ -120,10 +122,11 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header><div class="in">
+<header><div class="in" style="position:relative">
+<div class="themebox"><label for="theme">Skjermbakgrunn</label><select id="theme"><option value="">Automatisk</option><option value="light">Lys</option><option value="dark">Mørk</option></select></div>
 <h1>Forberedelse til legevisitt</h1>
 <p>For sykepleiere: legg inn pasientens data, så får du røde flagg og forslag til hva som bør tas opp på legevisitt. Bruk bare en anonym kode, aldri navn eller fødselsnummer.</p>
-<div class="bar"><label for="theme" style="color:#fff;font-weight:600">Lys/mørk</label><select id="theme" style="width:auto"><option value="">Automatisk</option><option value="light">Lys</option><option value="dark">Mørk</option></select>
+<div class="bar">
 <label for="case" style="color:#fff">Pasient</label>
 <select id="case" style="max-width:240px"></select>
 <button class="sm" id="newcase">Ny pasient</button>
@@ -360,7 +363,7 @@ Legemiddelhåndboka: <a href="https://www.legemiddelhandboka.no/spesielle-pasien
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v25.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v26.</p>
 </footer>
 
 <script>
