@@ -124,6 +124,7 @@ button.sm{min-height:36px;padding:4px 10px;font-size:14px}
 .tids{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.tids>span{font-size:14px;color:var(--mut);font-weight:600;margin-right:2px}
 .med .row2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.7fr) minmax(0,1fr);gap:8px;margin-top:8px;align-items:end}
 @media(max-width:560px){.med .row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.brand{position:absolute;right:0;bottom:0;color:#fff;opacity:.85;font-size:13px;font-weight:600}@media(max-width:820px){.brand{position:static;text-align:right;margin-top:10px}}
 .themebox{float:right;display:flex;align-items:center;gap:6px;margin:0 0 8px 12px;font-size:13px}.themebox label{color:#fff;font-weight:600;font-size:13px}.themebox select{width:auto;min-height:32px;padding:3px 8px;font-size:14px;background:#ffffff1a;color:#fff;border:1px solid #ffffff55}.themebox select option{color:#10233d}
 
 :root{--c-pas:light-dark(#0f766e,#5ccfc1);--b-pas:light-dark(#e7f5f3,#0f2a2a);--c-ba:light-dark(#6b3fa0,#c4a3ef);--b-ba:light-dark(#f3edf9,#241a35);--c-lab:light-dark(#a23b72,#f08fc0);--b-lab:light-dark(#fbeef4,#33182a);--c-dx:light-dark(#2e7d32,#8fd694);--b-dx:light-dark(#ebf5eb,#152a17);--c-lm:light-dark(#3949ab,#a7b3f5);--b-lm:light-dark(#eef0fb,#191f3d);--c-obs:light-dark(#8d5a2b,#e0b088);--b-obs:light-dark(#f7f0e8,#2e2117);--c-fall:light-dark(#5d6b1e,#c5d27a);--b-fall:light-dark(#f2f4e4,#23270f);--c-sam:light-dark(#475569,#b4c0d0);--b-sam:light-dark(#eef1f5,#1c232d);--c-jr:light-dark(#12355b,#9cc3ee);--b-jr:light-dark(#eaf0f7,#13233a);--c-gen:light-dark(#475569,#b4c0d0);--b-gen:light-dark(#eef1f5,#1c232d);--c-ind:var(--c-dx);--c-sykd:var(--c-lm);--c-avm:var(--c-pas);--c-dose:var(--c-sam);--c-int:var(--c-lm);--c-prn:var(--c-obs);}
@@ -166,6 +167,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <button class="sm" id="delcase">Slett denne</button>
 <button class="sm" id="loadex" title="Setter eksempelpasientene tilbake til slik de var">Tilbakestill eksempler</button>
 </div>
+<div class="brand">Utviklet av: Mari C. Sivertsen</div>
 </div></header>
 
 <main>
@@ -436,7 +438,7 @@ Legemiddelhåndboka: <a href="https://www.legemiddelhandboka.no/spesielle-pasien
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v37.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v38.</p>
 </footer>
 
 <script>
