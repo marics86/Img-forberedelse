@@ -128,6 +128,8 @@ button.sm{min-height:36px;padding:4px 10px;font-size:14px}
 
 :root{--c-pas:light-dark(#0f766e,#5ccfc1);--b-pas:light-dark(#e7f5f3,#0f2a2a);--c-ba:light-dark(#6b3fa0,#c4a3ef);--b-ba:light-dark(#f3edf9,#241a35);--c-lab:light-dark(#a23b72,#f08fc0);--b-lab:light-dark(#fbeef4,#33182a);--c-dx:light-dark(#2e7d32,#8fd694);--b-dx:light-dark(#ebf5eb,#152a17);--c-lm:light-dark(#3949ab,#a7b3f5);--b-lm:light-dark(#eef0fb,#191f3d);--c-obs:light-dark(#8d5a2b,#e0b088);--b-obs:light-dark(#f7f0e8,#2e2117);--c-fall:light-dark(#5d6b1e,#c5d27a);--b-fall:light-dark(#f2f4e4,#23270f);--c-sam:light-dark(#475569,#b4c0d0);--b-sam:light-dark(#eef1f5,#1c232d);--c-jr:light-dark(#12355b,#9cc3ee);--b-jr:light-dark(#eaf0f7,#13233a);--c-gen:light-dark(#475569,#b4c0d0);--b-gen:light-dark(#eef1f5,#1c232d);--c-ind:var(--c-dx);--c-sykd:var(--c-lm);--c-avm:var(--c-pas);--c-dose:var(--c-sam);--c-int:var(--c-lm);--c-prn:var(--c-obs);}
 section.sc{background:var(--sb);border:1px solid color-mix(in srgb,var(--sc) 30%,transparent);border-radius:12px;padding:0 14px 14px;overflow:hidden}
+section.sc>h2{cursor:pointer;position:relative;padding-right:44px!important;user-select:none}section.sc>h2::after{content:'▾';position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:18px}section.sc.shut>h2::after{content:'▸'}section.sc.shut>h2{margin-bottom:-14px!important}section.sc.shut>*:not(h2){display:none!important}
+.foldbar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px}.foldbar button{font-size:.8rem;padding:4px 10px;min-height:30px}
 section.sc>h2{background:var(--sc);color:light-dark(#fff,#0d1a2b);margin:0 -14px 12px;padding:10px 14px;font-size:20px}
 section.sc input,section.sc select,section.sc textarea{background:light-dark(#fff,#0d1a2b)}
 section.sc .frail{background:light-dark(#fff,#0d1a2b);border:1px dashed var(--sc)}
@@ -169,6 +171,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <main>
 <div class="cols">
 <div id="form">
+<div class="foldbar"><button type="button" id="foldall">Lukk alle deler</button><button type="button" id="openall">Åpne alle deler</button></div>
 <section class="modes sc" style="--sc:var(--c-jr);--sb:var(--b-jr)">
 <h2>Hva vil du gjøre?</h2>
 <select id="mode" aria-label="Velg type gjennomgang"><option value="ind">Legemidler mot diagnoser</option><option value="frail">Skrøpelighet og avmedisinering</option><option value="full">Full kartlegging</option><option value="aks">AKS-gjennomgang (klinisk vurdering og oppfølgingsplan)</option></select>
@@ -334,8 +337,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 
 <section data-modes="frail full aks" class="sc" style="--sc:var(--c-lab);--sb:var(--b-lab)">
 <h2>Blodprøver og målinger</h2>
+<div style="margin-bottom:10px"><label for="xlabsel">Legg til prøvesvar</label><select id="xlabsel"></select><p class="note" style="margin:4px 0 0">Prøvene fra rekvisisjonsskjemaet, sortert som på skjemaet. Velg en prøve for å legge til et felt. Referanseområdene er omtrentlige for voksne. Bruk laboratoriets egne referanser.</p></div>
 <div class="grid" id="labs"></div>
-<div style="margin-top:12px"><label for="xlabsel">Flere prøvesvar</label><select id="xlabsel"></select><p class="note" style="margin:4px 0 0">Prøvene fra rekvisisjonsskjemaet, sortert som på skjemaet. Velg en prøve for å legge til et felt. Referanseområdene er omtrentlige for voksne. Bruk laboratoriets egne referanser.</p></div>
 <div class="grid" id="xlabs" style="margin-top:8px"></div>
 <label class="chip" style="margin-top:10px;width:fit-content"><input type="checkbox" id="showprev">Sammenlign med forrige prøvesvar (sikker endring)</label>
 <div class="calc" id="calc"></div>
@@ -433,7 +436,7 @@ Legemiddelhåndboka: <a href="https://www.legemiddelhandboka.no/spesielle-pasien
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v36.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v37.</p>
 </footer>
 
 <script>
@@ -697,8 +700,10 @@ const XL={};XLG.forEach(([g,a])=>a.forEach(([c,n,u,r,mk])=>XL[c]={c,n,u,r,mk,g})
 const xref=x=>{if(!x||!x.r)return null;return Array.isArray(x.r)?x.r:(x.r[S.kjonn]||null)};
 const XV=c=>{const v=num((S.xlab||{})[c]);return v};
 const xflag=c=>{const x=XL[c],v=XV(c),r=xref(x);if(v==null||!r)return'';return v<r[0]?'lav':v>r[1]?'høy':''};
+const labVis=k=>k==='labdato'||(S.lab[k]!=null&&S.lab[k]!=='')||(S.labOn||[]).includes(k)||(S.showPrev&&(S.prev||{})[k]);
+function renderLabs(){$('labs').innerHTML=LABS.filter(([k])=>labVis(k)).map(([k,t,u])=>`<div><label for="lab-${k}">${t}${u?' <span style="font-weight:400">('+u+')</span>':''}</label>${k!=='labdato'?`<button class="sm" data-ldel="${k}" aria-label="Fjern ${t}" title="Fjern" style="min-height:24px;padding:0 6px;float:right">×</button>`:''}<input id="lab-${k}" data-lab="${k}" ${k==='labdato'?'type="date"':'inputmode="decimal"'} value="${esc(S.lab[k]??'')}">${S.showPrev&&CV[k]?`<input aria-label="Forrige ${t}" placeholder="Forrige" data-prev="${k}" inputmode="decimal" value="${esc((S.prev||{})[k]??'')}" style="margin-top:4px;min-height:36px;font-size:15px"><span class="note" id="chg-${k}"></span>`:''}</div>`).join('')+(S.showPrev?`<div><label for="prevdato">Dato forrige prøver</label><input id="prevdato" type="date" data-prev="dato" value="${esc((S.prev||{}).dato??'')}"></div>`:'');}
 function renderXlab(){S.xord=S.xord||[];S.xlab=S.xlab||{};
-$('xlabsel').innerHTML='<option value="">Velg prøve fra rekvisisjonen …</option>'+XLG.map(([g,a])=>`<optgroup label="${esc(g)}">${a.map(([c,n,u,r,mk])=>`<option value="${c}"${S.xord.includes(c)?' disabled':''}>${c} ${esc(n)}${mk?' (feltet finnes over)':''}</option>`).join('')}</optgroup>`).join('');
+$('xlabsel').innerHTML='<option value="">Velg prøve for å legge til et felt …</option>'+`<optgroup label="Vanlige prøver (brukes i reglene)">${LABS.filter(([k])=>k!=='labdato').map(([k,t])=>`<option value="L:${k}"${labVis(k)?' disabled':''}>${esc(t)}</option>`).join('')}</optgroup>`+XLG.map(([g,a])=>`<optgroup label="${esc(g)}">${a.map(([c,n,u,r,mk])=>`<option value="${mk?'L:'+mk:c}"${(mk?labVis(mk):S.xord.includes(c))?' disabled':''}>${c} ${esc(n)}</option>`).join('')}</optgroup>`).join('');
 $('xlabs').innerHTML=S.xord.filter(c=>XL[c]).map(c=>{const x=XL[c],r=xref(x),f=xflag(c);return`<div><label for="xl-${c}">${esc(x.n)}${x.u?' <span style="font-weight:400">('+esc(x.u)+')</span>':''} <button class="sm" data-xdel="${c}" aria-label="Fjern ${esc(x.n)}" title="Fjern" style="min-height:24px;padding:0 6px">×</button></label><input id="xl-${c}" data-xlab="${c}" value="${esc(S.xlab[c]??'')}"><span class="note" id="xf-${c}">${r?`Ref. ca. ${String(r[0]).replace('.',',')}–${String(r[1]).replace('.',',')}`:''}${f?` · <b style="color:${f==='høy'?'#b42318':'#b54708'}">${f}</b>`:''}</span></div>`}).join('')}
 (()=>{const k='lmg-theme',el=document.getElementById('theme'),host=document.documentElement.dataset.theme;let v='';try{v=localStorage.getItem(k)||''}catch(e){}
 const ap=v=>{if(v)document.documentElement.dataset.theme=v;else if(host)document.documentElement.dataset.theme=host;else delete document.documentElement.dataset.theme};
@@ -1255,7 +1260,7 @@ function renderForm(){
 applyMode();renderAbc();renderPlan();renderKv();renderSrcs();renderPP();
 $('delcase').hidden=isEx(S);
 document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el.dataset.k]??''});
-$('labs').innerHTML=LABS.map(([k,t,u])=>`<div><label for="lab-${k}">${t}${u?' <span style="font-weight:400">('+u+')</span>':''}</label><input id="lab-${k}" data-lab="${k}" ${k==='labdato'?'type="date"':'inputmode="decimal"'} value="${esc(S.lab[k]??'')}">${S.showPrev&&CV[k]?`<input aria-label="Forrige ${t}" placeholder="Forrige" data-prev="${k}" inputmode="decimal" value="${esc((S.prev||{})[k]??'')}" style="margin-top:4px;min-height:36px;font-size:15px"><span class="note" id="chg-${k}"></span>`:''}</div>`).join('')+(S.showPrev?`<div><label for="prevdato">Dato forrige prøver</label><input id="prevdato" type="date" data-prev="dato" value="${esc((S.prev||{}).dato??'')}"></div>`:'');
+renderLabs();
 $('showprev').checked=!!S.showPrev;renderXlab();
 $('dx').innerHTML=DX.map(([k,t])=>`<label class="chip${S.dx.includes(k)?' on':''}"><input type="checkbox" data-dx="${k}"${S.dx.includes(k)?' checked':''}>${t}</label>`).join('');
 $('sym').innerHTML=SYMG.map(([g,gt])=>`<div class="symh">${gt}</div><div class="chips">`+SYM.filter(s=>s[2]===g).map(([k,t])=>`<label class="chip${S.sym.includes(k)?' on':''}"><input type="checkbox" data-sym="${k}"${S.sym.includes(k)?' checked':''}>${t}</label>`).join('')+'</div>').join('');
@@ -1528,7 +1533,8 @@ else if(t.dataset.mf==='kat'){const m=S.meds.find(x=>x.id===t.closest('.med').da
 else if(t.dataset.tid){const m=S.meds.find(x=>x.id===t.closest('.med').dataset.id);m.tid=m.tid||{};m.tid[t.dataset.tid]=t.checked;t.parentNode.classList.toggle('on',t.checked)}
 else return;all()});
 $('frail').addEventListener('click',e=>{if(e.target.id!=='fr-use')return;const r=frailCalc();if(!r.cfs)return;S.cfs=String(r.cfs);$('cfs').value=S.cfs;updFrail();all()});
-$('xlabsel').addEventListener('change',e=>{const c=e.target.value;if(!c)return;const x=XL[c];e.target.value='';if(x.mk){const el=$('lab-'+x.mk);el.scrollIntoView({block:'center'});el.focus();return}S.xord=S.xord||[];if(!S.xord.includes(c))S.xord.push(c);renderXlab();all();$('xl-'+c).focus()});
+$('xlabsel').addEventListener('change',e=>{const c=e.target.value;if(!c)return;e.target.value='';if(c.startsWith('L:')){const k=c.slice(2);S.labOn=S.labOn||[];if(!S.labOn.includes(k))S.labOn.push(k);renderLabs();renderXlab();save();const el=$('lab-'+k);if(el){el.scrollIntoView({block:'center'});el.focus()}return}const x=XL[c];S.xord=S.xord||[];if(!S.xord.includes(c))S.xord.push(c);renderXlab();all();$('xl-'+c).focus()});
+$('labs').addEventListener('click',e=>{const k=e.target.dataset.ldel;if(!k)return;delete S.lab[k];if(S.prev)delete S.prev[k];S.labOn=(S.labOn||[]).filter(x=>x!==k);renderLabs();renderXlab();all()});
 $('xlabs').addEventListener('click',e=>{const c=e.target.dataset.xdel;if(!c)return;S.xord=(S.xord||[]).filter(x=>x!==c);delete (S.xlab||{})[c];renderXlab();all()});
 $('meds').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;S.meds=S.meds.filter(m=>m.id!==id);renderMeds();all()});
 function findDrug(v){const l=v.toLowerCase().trim();return byName[l]||byName[l.split(/[\s(]/)[0]]||D.find(x=>l.includes(x.n.toLowerCase()))||null}
@@ -1562,6 +1568,11 @@ $('kvsec').addEventListener('toggle',e=>{const d=e.target.closest&&e.target.clos
 $('srcbox').addEventListener('change',e=>{const t=e.target,r=t.closest('.srcr');if(!r)return;const m=S.meds.find(x=>x.id===r.dataset.sid);if(t.dataset.src){m.src=m.src||{};m.src[t.dataset.src]=t.checked;t.parentNode.classList.toggle('on',t.checked)}else if(t.dataset.avvik)m.avvik=t.value;else return;all()});
 $('ppsec').addEventListener('input',e=>{const t=e.target;if(!t.dataset.pp)return;S.pp=S.pp||{};S.pp[t.dataset.pp]=t.value;renderRes();aksRender();save()});
 $('ppsec').addEventListener('change',e=>{const t=e.target;if(!t.dataset.pp)return;S.pp=S.pp||{};S.pp[t.dataset.pp]=t.value;all()});
+{const hs=[...document.querySelectorAll('section.sc>h2')];const key=x=>'lmg-shut:'+x.textContent.trim();
+const set=(x,s)=>{x.parentNode.classList.toggle('shut',s);x.setAttribute('aria-expanded',String(!s));try{localStorage.setItem(key(x),s?'1':'0')}catch(e){}};
+hs.forEach(x=>{x.tabIndex=0;x.setAttribute('role','button');let s=false;try{s=localStorage.getItem(key(x))==='1'}catch(e){}x.parentNode.classList.toggle('shut',s);x.setAttribute('aria-expanded',String(!s));
+x.addEventListener('click',()=>set(x,!x.parentNode.classList.contains('shut')));x.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();set(x,!x.parentNode.classList.contains('shut'))}})});
+$('foldall').addEventListener('click',()=>hs.forEach(x=>{if(x.parentNode.id!=='journal'&&!x.closest('.modes'))set(x,true)}));$('openall').addEventListener('click',()=>hs.forEach(x=>set(x,false)))}
 $('case').addEventListener('change',e=>{S=DB.cases.find(c=>c.id===e.target.value);DB.cur=S.id;renderForm();all()});
 $('newcase').addEventListener('click',()=>{S=blank();DB.cases.push(S);DB.cur=S.id;renderForm();all();$('code').focus()});
 $('showprev').addEventListener('change',e=>{S.showPrev=e.target.checked;renderForm();all()});
