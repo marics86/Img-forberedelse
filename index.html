@@ -50,7 +50,7 @@ button.sm{min-height:36px;padding:4px 10px;font-size:14px}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;user-select:none;min-height:36px;background:var(--bg)}
 .chip input{width:auto;min-height:0;margin:0}
 .chip.on{background:var(--band);color:#fff;border-color:var(--band)}
-.modes{border:2px solid var(--band)}
+
 .modegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px}
 .mode{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--card);font-weight:400}
 .mode input{width:auto;min-height:0;margin:0 0 2px;align-self:flex-start}
@@ -137,7 +137,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 
 <main>
 <div id="form">
-<section class="modes">
+<section class="modes sc" style="--sc:var(--c-jr);--sb:var(--b-jr)">
 <h2>Hva vil du gjøre?</h2>
 <select id="mode" aria-label="Velg type gjennomgang"><option value="ind">Legemidler mot diagnoser</option><option value="frail">Skrøpelighet og avmedisinering</option><option value="full">Full kartlegging</option></select>
 <p class="note" id="modedesc" style="margin:8px 0 0"></p>
@@ -363,7 +363,7 @@ Legemiddelhåndboka: <a href="https://www.legemiddelhandboka.no/spesielle-pasien
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v26.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v27.</p>
 </footer>
 
 <script>
