@@ -123,7 +123,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:v
 <header><div class="in">
 <h1>Forberedelse til legevisitt</h1>
 <p>For sykepleiere: legg inn pasientens data, så får du røde flagg og forslag til hva som bør tas opp på legevisitt. Bruk bare en anonym kode, aldri navn eller fødselsnummer.</p>
-<div class="bar">
+<div class="bar"><label for="theme" style="color:#fff;font-weight:600">Lys/mørk</label><select id="theme" style="width:auto"><option value="">Automatisk</option><option value="light">Lys</option><option value="dark">Mørk</option></select>
 <label for="case" style="color:#fff">Pasient</label>
 <select id="case" style="max-width:240px"></select>
 <button class="sm" id="newcase">Ny pasient</button>
@@ -360,7 +360,7 @@ Legemiddelhåndboka: <a href="https://www.legemiddelhandboka.no/spesielle-pasien
 <a href="https://legeappen.no/">Legeappen</a>,
 <a href="https://www.helsebiblioteket.no/">Helsebiblioteket</a>,
 <a href="https://www.interaksjoner.no/">interaksjoner.no</a> og
-<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v24.</p>
+<a href="https://www.bivirkningssok.no/">bivirkningssok.no</a>. Legen har ansvaret for beslutningene. Dataene lagres bare på denne enheten, i denne nettleseren. Appversjon v25.</p>
 </footer>
 
 <script>
@@ -618,6 +618,9 @@ const xflag=c=>{const x=XL[c],v=XV(c),r=xref(x);if(v==null||!r)return'';return v
 function renderXlab(){S.xord=S.xord||[];S.xlab=S.xlab||{};
 $('xlabsel').innerHTML='<option value="">Velg prøve fra rekvisisjonen …</option>'+XLG.map(([g,a])=>`<optgroup label="${esc(g)}">${a.map(([c,n,u,r,mk])=>`<option value="${c}"${S.xord.includes(c)?' disabled':''}>${c} ${esc(n)}${mk?' (feltet finnes over)':''}</option>`).join('')}</optgroup>`).join('');
 $('xlabs').innerHTML=S.xord.filter(c=>XL[c]).map(c=>{const x=XL[c],r=xref(x),f=xflag(c);return`<div><label for="xl-${c}">${esc(x.n)}${x.u?' <span style="font-weight:400">('+esc(x.u)+')</span>':''} <button class="sm" data-xdel="${c}" aria-label="Fjern ${esc(x.n)}" title="Fjern" style="min-height:24px;padding:0 6px">×</button></label><input id="xl-${c}" data-xlab="${c}" value="${esc(S.xlab[c]??'')}"><span class="note" id="xf-${c}">${r?`Ref. ca. ${String(r[0]).replace('.',',')}–${String(r[1]).replace('.',',')}`:''}${f?` · <b style="color:${f==='høy'?'#b42318':'#b54708'}">${f}</b>`:''}</span></div>`}).join('')}
+(()=>{const k='lmg-theme',el=document.getElementById('theme'),host=document.documentElement.dataset.theme;let v='';try{v=localStorage.getItem(k)||''}catch(e){}
+const ap=v=>{if(v)document.documentElement.dataset.theme=v;else if(host)document.documentElement.dataset.theme=host;else delete document.documentElement.dataset.theme};
+el.value=v;ap(v);el.addEventListener('change',()=>{try{localStorage.setItem(k,el.value)}catch(e){}ap(el.value)})})();
 const SRC={
 nki:['Nasjonal kvalitetsindikator: Betydelig antikolinerg effekt til eldre','https://www.helsedirektoratet.no/statistikk/kvalitetsindikatorer/allmennlegetjenesten/legemidler-med-betydelig-antikolinergeffekt-til-eldre-fra-allmennlege'],
 hdir:['Helsedirektoratet: Behandlingsavklaringer (2026)','https://www.helsedirektoratet.no/veiledere/behandlingsavklaringer-ved-livsbegrensende-eller-alvorlig-langvarig-sykdom/beslutningsprosesser-for-behandlingsavklaringer'],
